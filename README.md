@@ -1,6 +1,16 @@
 # GTA6ModInstaller · GTA6 一键安装 MOD 工具
 
+**当前最新版本：v1.5.0（Windows 版 v1.5.0 + Linux 版 v1.5.0-Linux）**
+
 一个面向 Windows 10/11 64 位和 Linux x86_64 的 GTA6 MOD 安装与管理工具。用于自动识别 GTA6 游戏目录和常见启动器，安装官方 ViceHook 前置，导入并安装 MOD，以及按需卸载 MOD / 启动器。
+
+> 说明：Windows 版和 Linux 版都在同一个 `v1.5.0` Release 中；Windows 版为当前最新版 **v1.5.0**，与 Linux 版处于同一发布批次；两个平台的功能说明、下载文件和校验值都以下方表格为准。
+
+## 当前版本
+
+- **Windows 版：v1.5.0** — Windows 10/11 64 位；文件 `GTA6ModInstaller.exe`，8.8 MB（9,175,552 字节）。
+- **Linux 版：v1.5.0-Linux** — Linux x86_64；文件 `GTA6ModInstaller-linux-amd64.tar.gz`，3.1 MB（3,276,307 字节）。
+- 发布页：<https://github.com/rdrhbruihgr8iug4reyui/gta6-mod-installer/releases/latest>
 
 ## 下载版本
 
@@ -14,7 +24,20 @@
 
 > 本工具是第三方社区工具，与 Rockstar Games、Take-Two Interactive 及其关联公司没有关系。
 
-## 功能特性
+## Windows 版 v1.5.0：已确认功能
+
+以下是 Windows 版 v1.5.0 已包含并进行说明的功能：
+
+- **自动查找游戏目录**：扫描全部固定磁盘，按 `game_scarlett_master.exe`、`common.rpf`、`levels.rpf`、`gameos.xvd` 等完整游戏文件识别 GTA6 根目录，支持手动选择或拖入文件夹。
+- **自动识别启动器**：支持 VODKA、LARP、larp-more-better、CNF-Larp 系列、GIMZZY LARP、VIctory、ReVIctory、Bogdy's VIctory、darner、Vesper、Kovak、MiniXS、VILauncher 等；识别不到时可手动指定 MOD 文件夹。
+- **安装官方 ViceHook 前置**：自动下载并做 SHA-256 校验（首次约 24 MB，校验通过的包会复用）；安装 `ViceHook.dll`、`ViceLua.asi`、`ViceLuau.asi` 等核心组件，按需安装 `ViceJS.asi`、`ViceModSdk.asi`、`vicerpf_mods.dll`、`xinput1_4.dll`；`ViceMenu.asi` 默认不装并提示与 `Kerosene.asi` 的冲突。
+- **导入并安装 MOD**：支持 `.zip` 压缩包和已解压文件夹，可拖拽、手动选择或扫描下载目录；自动识别 ViceHook MOD 包、ASI 插件、Lua/Luau 脚本、loose 资源、RPF 资源和菜单类 MOD；`.7z` / `.rar` 需先解压。
+- **三种安装方式**：一键安装（前置 + MOD）、只装前置、只装 MOD（不重新下载前置；缺少核心前置时明确报错）。
+- **卸载与清理**：支持「卸载选中」只删勾选项目、「一键卸载」清空所选 `mods` 文件夹、「删除启动器」删除启动器程序/配置/`mods` 文件；未勾选内容保持不动。
+- **存档保护**：自动跳过 `DATA` / `data`、`save` / `saves`、`savegame`、`profile` / `存档` 等目录，以及 `.sav` / `.save` / `.sg` / `.profile` 等存档文件；不会删除游戏本体、其他启动器或存档。
+- **使用体验与日志**：检测到游戏/启动器正在运行会提醒先退出；下载/安装可取消并清理临时文件；进度条显示单一准确百分比，运行日志保存在本机 `last-install.log`。
+
+## 功能特性（Windows v1.5.0 / Linux v1.5.0-Linux）
 
 ### 1. 自动识别游戏目录与启动器
 
@@ -101,7 +124,7 @@
 - 运行日志会保存在本机 `last-install.log`，便于排查问题。
 - Windows 版日志位于工具运行目录；Linux 版位于 `$XDG_DATA_HOME/GTA6ModInstaller`（默认 `~/.local/share/GTA6ModInstaller`）。
 
-## Windows 版使用方法
+## Windows 版 v1.5.0 使用方法
 
 ### 第一步：下载并运行
 
@@ -146,7 +169,7 @@
 - **清空整个 mods 文件夹**：点击「一键卸载」；存档会保留。
 - **删除启动器**：在第 2 步选择对应启动器后点击删除；只会删除启动器文件，不会删除游戏本体和存档。
 
-## Linux 版使用方法
+## Linux 版 v1.5.0-Linux 使用方法
 
 ### 第一步：下载并解压
 
