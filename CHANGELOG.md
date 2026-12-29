@@ -1,9 +1,10 @@
 # 更新记录
 
-## v1.5.0（当前最新版）
+## v1.6.1（当前最新版）
 
-- **Windows 版：v1.5.0** — `GTA6ModInstaller.exe`，8.8 MB，Windows 10/11 64 位。
-- **Linux 版：v1.5.0-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，3.1 MB，Linux x86_64。
-- 两个平台均包含：自动扫描全部固定磁盘查找 GTA6 游戏目录、识别常见启动器、安装并校验官方 ViceHook 前置、导入安装 MOD、卸载选中/一键卸载/删除启动器、存档保护、取消下载并清理临时文件、运行日志。
-- Windows 版为独立桌面程序；Linux 版为单文件程序，启动后在本机浏览器中打开操作界面。
-- 两个安装包均在同一个 `v1.5.0` GitHub Release 中提供。
+- **Windows 版：v1.6.1** — `GTA6ModInstaller.exe`，8.9 MB，Windows 10/11 64 位。
+- **Linux 版：v1.6.1-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，3.2 MB，Linux x86_64。
+- 新增安装前冲突分级预检：严重冲突直接拦截且不下载、不写入；轻微提醒确认后可继续。
+- 新增 MOD 写入失败自动回滚：写入前备份旧文件，失败时恢复旧文件并删除本次新写入文件。
+- 保留并同步 v1.6.0 能力：模型 / 角色 / 捏脸资源包与单文件 MOD 支持、Kerosene / WorldSmith 在线可选组件、Kerosene 与 ViceMenu 互斥。
+- 两个安装包均在同一个 `v1.6.1` GitHub Release 中提供。
