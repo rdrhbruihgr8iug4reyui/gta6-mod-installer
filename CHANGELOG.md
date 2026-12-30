@@ -1,5 +1,15 @@
 # 更新记录
 
+## v1.9.4（当前最新版）
+
+- **Windows 版：v1.9.4** — `GTA6ModInstaller.exe`，27.0 MB（28,273,152 字节），Windows 10/11 64 位。
+- **Linux 版：v1.9.4-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,859,302 字节），Linux x86_64。
+- 修复切页后右侧/底部多层残影、边缘重影和重复边框：Windows 切页动画每帧、动画结束与窗口尺寸变化全部补上 `RDW_ERASE` 整窗擦除重绘；Linux 同步更新并重新打包。
+- 支持中英文切换（v1.9.2 起）：默认中文，右上角 EN / 中文 按钮，Windows 原生界面与 Linux Web UI 同步，语言设置重启保留。
+- 版本同步：Windows 程序、Linux 程序、侧栏版本号、Windows 版本资源、README / README-Linux / 使用说明全部更新到 v1.9.4，双平台二进制重新构建。
+- 保留 v1.9.1 / v1.9.0 全部能力：未勾选「卸载选中」明确提示、卸载选中真删、已有 MOD 自动登记与同名配置/日志归组、一键安装自动识别 VH / VISE / SH、ScriptHook VI 0.8.1 内嵌运行时、内置 vicerpf 0.17.1 支持 RPF 数据重建包。
+- 两个安装包均在同一个 v1.9.4 GitHub Release 中提供；旧版 Release 与 tag 已清理。
+
 ## v1.9.1（当前最新版）
 
 - **Windows 版：v1.9.1** — `GTA6ModInstaller.exe`，26.9 MB（28,208,128 字节），Windows 10/11 64 位。

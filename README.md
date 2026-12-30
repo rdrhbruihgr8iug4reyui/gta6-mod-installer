@@ -1,8 +1,21 @@
-# GTA6 模组安装助手 v1.9.1
+# GTA6 模组安装助手 v1.9.4
 
-> **Linux 版（v1.9.1-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面，功能与 Windows v1.9.1 对齐；详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
+> **Linux 版（v1.9.4-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面，功能与 Windows v1.9.4 对齐；详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
 
 给玩家用的 **本地 Windows 桌面工具**（不是网页）。下载 `GTA6ModInstaller.exe` 双击打开，选择 GTA VI 游戏根目录，工具会自动识别启动器 / MOD 文件夹，帮缺 `mods` 的启动器创建目录；玩家导入或拖入自己的 MOD 压缩包并勾选后，点「一键安装」会从 ViceHook 官方源下载并校验前置插件，装到对应启动器，同时只安装玩家勾选的 MOD。没导入 / 没勾选的 MOD 不会自动下载。如果暂时没有要装的 MOD，也可以在第 4 步点「只装前置」，按所选启动器单独安装官方前置和加载器；以后导入并勾选 MOD，还能点「只装 MOD」，只写入 MOD，不重新下载前置。
+
+## v1.9.4 更新（修复切页残影 / 边缘重叠）
+
+1. **修复切页后右侧/底部多层残影和重复边框**：`main_windows.go` `slidePageIn` 每帧对 `ui.content` 的重绘（`:529`）、`showPage` 动画结束对主窗口的整窗重绘（`:623`）、`relayoutWindow`（`:476`）以及 `mw.SizeChanged`（`:170`）全部补上 `RDW_ERASE` 并统一为 `RDW_ERASE|RDW_INVALIDATE|RDW_ALLCHILDREN|RDW_UPDATENOW`，先擦除滑走页面留下的旧像素再重绘，打开工具和切换步骤后不再出现边缘重影。
+2. **版本同步**：`main_windows.go:28`（`1.9.4`）、`webapi_linux.go:29`（`1.9.4-Linux`）、`web_linux/index.html:348`（`v1.9.4-Linux`）、`winres/winres.json`（`1.9.4.0`）、README / README-Linux / 使用说明、SHA256SUMS 全部更新；Windows 与 Linux 二进制重新构建。
+
+v1.9.2 更新（中英文切换：默认中文，右上角 EN / 中文 按钮，Windows 原生界面 + Linux Web UI 同步）：
+
+1. **Windows 原生界面全量中英文切换**：默认中文；右上角新增「EN」按钮（30px 高，不拉伸），点击后窗口标题、步骤标签（Step X / 4）、侧栏品牌（GTA6 Mod Tool）、四步页面标题/说明/按钮/提示、操作状态、已安装内容摘要、文件与确认弹窗、运行日志都切为英文，按钮变「中文」可切回。语言写入 `%LOCALAPPDATA%\GTA6ModInstaller\settings.json` 的 `lang` 字段，重启保持。
+   - 实现：`appcore/settings.go` 新增 `Lang`；`i18n_windows.go:28` `tr()`（约 430 条精确词典 → `enTemplated` 正则模板（支持 `%s/%d/%v`）→ 长词片段替换）、`:59` `trLines`（日志按行翻译）、`:106` `msgBox`（统一翻译弹窗标题/正文）、`:117` `appBrandTitleT`、`:155` `toggleLanguage`。
+   - 布局与文本：`ui_layout_windows.go:87` `newTitleBlock` 右侧语言按钮用 76px 宽的 VBox 包一层，保证固定 30px 高、不被横向布局拉成方块；`ui_kit_windows.go` `drawTextPx`/`measureTextPx` 入口统一 `tr()`；`main_windows.go:1581` `appendLogLine` 与 `refreshLogView` 使用 `trLines`；`ui_sidebar_windows.go` 品牌绘制改用 `appBrandTitleT()`；英文按钮/副标题按宽度缩短并实机核对无截断。
+2. **Linux Web UI 运行期 DOM 翻译**：`web_linux/index.html:373` 右上角固定 `#langToggle`；默认中文，点击后整个页面、弹窗、toast、placeholder/title/aria-label 都切英文，`localStorage` 键 `g6_linux_lang` 持久化；`:394` `EN_DICT` 精确词典 + `EN_TEMPLATES`（模板参数递归翻译，解决 `ASI 插件（ViceHook）`、启动标题等嵌套中文）+ 长词片段替换；`:411` `translateCore`、`:491` `applyLang`、`:497` `toggleLanguage`、`:502` `MutationObserver` 自动翻译后续动态文本并可用 WeakMap 还原中文。`#toastRoot` 下移到 64px 避开右上角按钮。
+3. **验证与版本同步**：Windows 实机验证中英切换、重启持久化、步骤 1→4 与日志全部英文、切回中文恢复；Linux 在 VM 用 Playwright + Chromium 全流程验证默认中文、切英文无残留中文、切回中文、刷新后保持语言。版本同步：`main_windows.go:28`（`1.9.4`）、`webapi_linux.go:29`（`1.9.4-Linux`）、`web_linux/index.html:348`（侧栏 `v1.9.4-Linux`）、`winres/winres.json`（`1.9.4.0`）、README / README-Linux / 使用说明全部更新；`go test ./...` 通过。
 
 v1.9.1 更新（未勾选「卸载选中」必须提示 + 页面滑入动画 + 窗口图标同步）：
 
@@ -370,12 +383,13 @@ v1.3.6 起启动器只在用户选定的游戏目录里识别，不再自动扫�
 - 安装清单：`%LOCALAPPDATA%\GTA6ModInstaller\manifests\<sha256(modexed mods dir) 前 24 位 hex>.json`
 - 设置：`%LOCALAPPDATA%\GTA6ModInstaller\settings.json`
 
-## 源码结构与关键功能位置（v1.9.1）
+## 源码结构与关键功能位置（v1.9.4）
 
 Go + `github.com/lxn/walk` 原生 Windows GUI；核心逻辑（`appcore`）纯 Go，可在 Linux 跑单测，最终用 `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-H windowsgui -s -w"` 交叉编译，版本资源用 `go-winres make --in winres/winres.json --arch amd64 --out rsrc` 生成。
 
 | 关键功能 | 文件:行号 |
 |---|---|
+| **v1.9.4 中英文切换** | Windows：`i18n_windows.go:28/59/106/117/155`（`tr` / `trLines` / `msgBox` / `appBrandTitleT` / `toggleLanguage`）、`appcore/settings.go`（`Lang`）、`ui_layout_windows.go:87`（`newTitleBlock` 右上角 `EN/中文` 按钮）、`main_windows.go:1581`（`appendLogLine`）、`ui_sidebar_windows.go`（`appBrandTitleT`）；Linux：`web_linux/index.html:373/394/411/491/497/502`（按钮、词典、翻译引擎、切换、MutationObserver）；版本：`main_windows.go:28`（`1.9.4`）、`webapi_linux.go:29`（`1.9.4-Linux`）、`web_linux/index.html:348`（`v1.9.4-Linux`）、`winres/winres.json`（`1.9.4.0`） |
 | **v1.9.1 未勾选提示 + 页面滑入动画** | Windows：`main_windows.go:500`（`slideInPage` 轮询布局 + 230ms ease-out 滑入 + 结束 `RedrawWindow` 整页重绘）、`:586`（`showPage` 先可见性后冻结重绘 + `pageAnimSeq`）、`:1472`（`selectiveBtn.SetEnabled(!busy && hasTargets)`）、`installed_windows.go:887/893/899`（`startSelectiveUninstall` 无启动器 / 无勾选项弹窗提示，不删文件）；Linux：`web_linux/index.html:63/65`（`pageSlideFromRight/Left`、`.anim-right/left`）、`:569`（`setPage` 方向动画）、`:893`（`btnSelective` 启用条件）、`:1610`（`openSelectiveConfirm` 未勾选 toast）；版本：`main_windows.go:28`（`1.9.1`）、`webapi_linux.go:29`（`1.9.1-Linux`）、`web_linux/index.html:341`（侧栏版本号）、`winres/winres.json`（`1.9.1.0`） |
 | **v1.9.0 卸载真删 + 已有 MOD 登记 + 同名文件归组** | `appcore/install.go:49/1153/1204`（AdoptedFiles / 逐文件哈希比对 / 登记）、`appcore/install_rpf.go`、`appcore/scripthook.go:549`、`appcore/vise.go:732`、`appcore/manifest.go:101`（hasPath）、`appcore/inventory_scan.go:82/117`（同名配置日志归组）、`main_windows.go:27`（`1.9.0`）、`webapi_linux.go:29`（`1.9.0-Linux`） |
 | v1.9.0（历史）窗口内部图标 + 版本同步 | `winres/icon.png` / `winres/icon.ico` / `build/icon.*`（GTA VI 官方 logo）、`winres/winres.json`（1.9.0.0）、`rsrc_windows_amd64.syso`、`ui_appicon_windows.go:13`（`initAppIcon`：`walk.NewIconFromResource("APP")`）、`:28`（`applyIconToForm`：`SetIcon`）、`main_windows.go:148`（主窗口 `SetIcon`）、`ui_sidebar_windows.go:169`（侧栏 `DrawImageStretchedPixels(appIcon, ...)` 替换蓝底 G6）、`ui_dialogs_windows.go:108/451/585`（三个弹窗设置图标）、`main_windows.go:27`（`appVersion = "1.9.0"`）、`webapi_linux.go:29`（`linuxVersion = "1.9.0-Linux"`）、`web_linux/index.html:337`（侧栏版本号 `v1.9.0-Linux`） |
@@ -429,7 +443,7 @@ Go + `github.com/lxn/walk` 原生 Windows GUI；核心逻辑（`appcore`）纯 G
 | 第 2 步「删除」启动器：弹是/否确认 → 真实删除硬盘上的启动器 | `main_windows.go:897`（`deleteLauncher`：确认框与删后刷新）→ `appcore/launcher_delete.go:31`（`PlanLauncherDelete` 生成删除计划/文件数）→ `appcore/launcher_delete.go:73`（`launcherDeleteRoot`：LARP 的 `bin` 布局删 `Larp` 根目录）→ `appcore/launcher_delete.go:125`（`ExecuteLauncherDelete`）→ `appcore/launcher_delete.go:146`（`unsafeLauncherDeleteReason` 拒绝删游戏目录/上级目录/用户目录/盘符根） |
 | 导入 MOD / 下一步提示 | `main_windows.go:976`（`importPaths`）、`main_windows.go:1249`（`updateActionState`）、`main_windows.go:1351`（`updateNextStep`） |
 | 系统现代文件夹选择框（任意磁盘可选） / 自动查找动态枚举全盘（C 盘也扫）并显示识别依据 | `folder_picker_windows.go:129`（`chooseFolderNative`，`IFileOpenDialog` + `FOS_PICKFOLDERS`）、`:111`（`setPickerInitialFolder` 只定位不锁根）、`main_windows.go:745`（`chooseGameDir` 选择游戏目录）、`main_windows.go:814`（`chooseManualModsDir` 手动指定 MOD 文件夹）、`appcore/drives_windows.go:12`（`listFixedDriveRoots` 动态枚举固定磁盘）、`main_windows.go:764`（`autoFindGameDir`）、`appcore/launcher.go:759`（`DiscoverGameDirs`） |
-| 图标 / 清单 / 版本信息 | `winres/icon.png` / `winres/icon.ico`（GTA VI 官方 logo）、`winres/winres.json`（1.9.1.0；`CompanyName` = `GTA VI 查询站`）、`rsrc_windows_amd64.syso` |
+| 图标 / 清单 / 版本信息 | `winres/icon.png` / `winres/icon.ico`（GTA VI 官方 logo）、`winres/winres.json`（1.9.4.0；`CompanyName` = `GTA VI 查询站`）、`rsrc_windows_amd64.syso` |
 
 目录：
 
@@ -462,7 +476,7 @@ GTA6ModInstaller/
 │   ├── install.go        安装主流程
 │   ├── vicehook.go       官方前置解析 / 下载 / 校验
 │   └── *_test.go         单元测试（含 v1.3.1 新增 inventory_scan_test.go）
-├── winres/               winres.json（1.9.1.0）、icon（GTA VI 官方 logo）
+├── winres/               winres.json（1.9.4.0）、icon（GTA VI 官方 logo）
 ├── rsrc_windows_amd64.syso  已嵌入图标、DPI 清单、版本信息（1.5.0，公司/版权均为 GTA VI 查询站）
 ├── dist/GTA6ModInstaller.exe
 ├── dist/使用说明.txt
