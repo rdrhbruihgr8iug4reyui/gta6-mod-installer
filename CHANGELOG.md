@@ -1,6 +1,16 @@
 # 更新记录
 
-## v1.8.4（当前最新版）
+## v1.9.0（当前最新版）
+
+- **Windows 版：v1.9.0** — `GTA6ModInstaller.exe`，26.9 MB（28,199,936 字节），Windows 10/11 64 位。
+- **Linux 版：v1.9.0-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,835,853 字节），Linux x86_64。
+- 修复「卸载选中」后 MOD 文件仍然残留：安装时若目标 `mods` 文件夹已有同内容文件，会逐个比对 SHA-256，把一致的文件登记到 VH / VISE / SH 各自的安装记录里，卸载选中时可以真正删除；内容不同的自定义配置不会被登记，卸载时继续保留。
+- 自动识别已有 MOD 更完整：同名 `.asi` + `.ini` + `.log` 等文件会归到同一个 MOD 项，勾选卸载会一起清理；没有对应主文件的日志与配置继续单独保留，不误删。
+- 版本同步：Windows 程序、Linux 程序、侧栏版本号、Windows 版本资源、README / README-Linux / 使用说明全部更新到 v1.9.0，双平台二进制重新构建。
+- 保留 v1.8.4 / v1.8.3 / v1.8.2 / v1.8.1 / v1.8.0 全部能力：一键卸载前置+MOD、一键安装自动识别 VH / VISE / SH、ScriptHook VI 0.8.1 内嵌运行时、内置 vicerpf 0.17.1 支持 RPF 数据重建包。
+- 两个安装包均在同一个 v1.9.0 GitHub Release 中提供；旧版 Release 与 tag 已清理。
+
+## v1.8.4
 
 - **Windows 版：v1.8.4** — `GTA6ModInstaller.exe`，26.9 MB（28,253,184 字节），Windows 10/11 64 位。
 - **Linux 版：v1.8.4-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,806,606 字节），Linux x86_64。
@@ -8,9 +18,9 @@
 - 顶部说明同步改为对应加载器的完整说明，弹窗高度按提示卡自动适配（VISE 约 404px、SH 约 438px）。
 - 包含 v1.8.3 的只装前置弹窗紧凑排版与说明折行：VISE / SH 时窗口自动收缩居中，长说明不再被右侧截断。
 - 保留 v1.8.2 / v1.8.1 / v1.8.0 能力：一键卸载前置+MOD、一键安装自动识别 VH / VISE / SH、ScriptHook VI 0.8.1 内嵌运行时、内置 vicerpf 0.17.1 支持 RPF 数据重建包。
-- 两个安装包均在同一个 v1.8.4 GitHub Release 中提供；旧版 Release 与 tag 已清理。
+- 两个安装包均在同一个 v1.8.4 GitHub Release 中提供。
 
-## v1.8.2（当前最新版）
+## v1.8.2
 
 - **Windows 版：v1.8.2** — `GTA6ModInstaller.exe`，26.9 MB（28,246,528 字节），Windows 10/11 64 位。
 - **Linux 版：v1.8.2-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,806,555 字节），Linux x86_64。
@@ -18,7 +28,7 @@
 - 修复 Windows「只装前置」弹窗：选 VISE / SH 时隐藏 VH 组件区，不再显示灰色勾不动的 VH 核心和可选组件。
 - 后缀规则：纯 `.cs` 包强判 SH；`.luau` 包排除 SH，与 SH 结构同包时判冲突拒绝。
 - 保留 v1.8.1 / v1.8.0 能力：一键安装自动识别 VH / VISE / SH，ScriptHook VI 0.8.1 内嵌运行时，内置 vicerpf 0.17.1 支持 RPF 数据重建包。
-- 两个安装包均在同一个 `v1.8.2` GitHub Release 中提供；旧版 Release 与 tag 已清理。
+- 两个安装包均在同一个 `v1.8.2` GitHub Release 中提供。
 
 ## v1.6.1
 

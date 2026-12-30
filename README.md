@@ -1,8 +1,19 @@
-# GTA6 模组安装助手 v1.8.4
+# GTA6 模组安装助手 v1.9.0
 
-> **Linux 版（v1.8.4-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面，功能与 Windows v1.8.4 对齐；详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
+> **Linux 版（v1.9.0-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面，功能与 Windows v1.9.0 对齐；详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
 
 给玩家用的 **本地 Windows 桌面工具**（不是网页）。下载 `GTA6ModInstaller.exe` 双击打开，选择 GTA VI 游戏根目录，工具会自动识别启动器 / MOD 文件夹，帮缺 `mods` 的启动器创建目录；玩家导入或拖入自己的 MOD 压缩包并勾选后，点「一键安装」会从 ViceHook 官方源下载并校验前置插件，装到对应启动器，同时只安装玩家勾选的 MOD。没导入 / 没勾选的 MOD 不会自动下载。如果暂时没有要装的 MOD，也可以在第 4 步点「只装前置」，按所选启动器单独安装官方前置和加载器；以后导入并勾选 MOD，还能点「只装 MOD」，只写入 MOD，不重新下载前置。
+
+v1.9.0 更新（卸载选中的 MOD 真删干净 + 已有 MOD 自动登记 + 同名配置/日志归组）：
+
+1. **修复「卸载选中」后 MOD 文件还在**：
+   - 以前安装 MOD 时，如果目标 `mods` 文件夹里已经存在同名文件（例如玩家以前手动装过，或者工具外复制进去的），`installModMappingsToDir` 会整包判「已存在」直接跳过，但不会写入卸载记录；之后卸载只按安装记录删除，结果删 0 个文件还提示没有可删内容，文件留在目录里。
+   - 现在 `installModMappingsToDir`（`appcore/install.go:1153`）在全部已存在时逐个比对 SHA-256：与安装包内容一致的文件记入 `ModInstallResult.AdoptedFiles`（`:1204` / `:1210`，字段在 `:49`），VH / VISE / SH 三条安装路径都会把它们登记到各自 manifest（`appcore/install_rpf.go`、`appcore/scripthook.go:549`、`appcore/vise.go:732`、`appcore/manifest.go:101` `hasPath`），安装结果会写明「已登记 x 个同内容文件为已安装（可勾选卸载）」。
+   - 内容不同的文件（例如玩家自己改过的 `.ini` 配置）不会被登记，卸载时继续保留；相同内容的 `.asi/.ini` 等则会像正常安装的 MOD 一样被「卸载选中」删除。
+2. **自动识别已有 MOD 更完整：同名配置/日志归到同一个 MOD**：
+   - `appcore/inventory_scan.go:82` `scanModsDirInventory` 重写顶层文件归组：按 basename 把 `SuperMod.asi` + `SuperMod.ini` + `SuperMod.log` 这类同名文件合成一个可勾选 MOD 项（`fs:file:supermod.asi`），有同名文件夹时继续用 `fs:dir:<name>` 组合；勾选卸载会把它们一起删掉，不再把 `.ini/.log` 丢到「日志与配置」里单独留下。
+   - 没有任何同名 MOD 主文件的日志/配置（如 `ViceConsole.log`、`ViceHook.ini`）仍归在「日志与配置」项，不误删。
+3. **版本同步**：Windows `appVersion = "1.9.0"`（`main_windows.go:27`）、Linux `linuxVersion = "1.9.0-Linux"`（`webapi_linux.go:29`）、`web_linux/index.html` 侧栏版本号、`winres/winres.json`（`1.9.0.0`）、README / README-Linux / 使用说明全部更新；Windows 与 Linux 二进制重新构建。
 
 v1.8.4 更新（VISE / SH 隐藏 VH 组件区后加明确提示卡片）：
 
@@ -348,12 +359,14 @@ v1.3.6 起启动器只在用户选定的游戏目录里识别，不再自动扫�
 - 安装清单：`%LOCALAPPDATA%\GTA6ModInstaller\manifests\<sha256(modexed mods dir) 前 24 位 hex>.json`
 - 设置：`%LOCALAPPDATA%\GTA6ModInstaller\settings.json`
 
-## 源码结构与关键功能位置（v1.8.4）
+## 源码结构与关键功能位置（v1.9.0）
 
 Go + `github.com/lxn/walk` 原生 Windows GUI；核心逻辑（`appcore`）纯 Go，可在 Linux 跑单测，最终用 `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-H windowsgui -s -w"` 交叉编译，版本资源用 `go-winres make --in winres/winres.json --arch amd64 --out rsrc` 生成。
 
 | 关键功能 | 文件:行号 |
 |---|---|
+| **v1.9.0 卸载真删 + 已有 MOD 登记 + 同名文件归组** | `appcore/install.go:49/1153/1204`（AdoptedFiles / 逐文件哈希比对 / 登记）、`appcore/install_rpf.go`、`appcore/scripthook.go:549`、`appcore/vise.go:732`、`appcore/manifest.go:101`（hasPath）、`appcore/inventory_scan.go:82/117`（同名配置日志归组）、`main_windows.go:27`（`1.9.0`）、`webapi_linux.go:29`（`1.9.0-Linux`） |
+| v1.9.0（历史）窗口内部图标 + 版本同步 | `winres/icon.png` / `winres/icon.ico` / `build/icon.*`（GTA VI 官方 logo）、`winres/winres.json`（1.9.0.0）、`rsrc_windows_amd64.syso`、`ui_appicon_windows.go:13`（`initAppIcon`：`walk.NewIconFromResource("APP")`）、`:28`（`applyIconToForm`：`SetIcon`）、`main_windows.go:148`（主窗口 `SetIcon`）、`ui_sidebar_windows.go:169`（侧栏 `DrawImageStretchedPixels(appIcon, ...)` 替换蓝底 G6）、`ui_dialogs_windows.go:108/451/585`（三个弹窗设置图标）、`main_windows.go:27`（`appVersion = "1.9.0"`）、`webapi_linux.go:29`（`linuxVersion = "1.9.0-Linux"`）、`web_linux/index.html:337`（侧栏版本号 `v1.9.0-Linux`） |
 | **v1.8.4 VISE / SH 隐藏区提示卡片** | `ui_dialogs_windows.go`（`choosePrereqComponents` 中新增 `wholeHint` 面板与 `wholeHintTitle` / `wholeHintDesc` 文案，`syncLoader` 根据所选加载器显示提示卡或 VH 组件区，非 VH 高度公式改为 `332 + noteH`） |
 | **v1.8.3 只装前置弹窗紧凑排版与说明折行** | `ui_dialogs_windows.go`（`dialogNoteUnits` / `wrapDialogNote` / `dialogNoteHeight` 手动折行；`choosePrereqComponents` 中 `resizeLoaderDialog` 按内容动态调整高度并居中，`syncLoader` 切换 VISE / SH / VH 时更新说明与窗口高度；`addOption` 对选项说明折行并按行数累计 `vhExtraHeight`，标题改为「选择要安装的加载器与前置组件」） |
 | **v1.8.2 一键卸载前置+MOD** | `appcore/uninstall_all.go:14`（`UninstallEverything`：VISE 清单卸载并恢复备份 → SH 清单按哈希卸载 → 清空每个所选 mods 文件夹且保留存档）、`appcore/uninstall.go:44`（`UninstallLoaderAll`）、`:48`（`UninstallAll` 分发）、`appcore/uninstall_wipe.go:24`（`uninstallFromTargetWipeOpts` 跳过已恢复的 xinput）、`appcore/uninstall_all_test.go`、`main_windows.go:328`（新按钮）、`:1898`（`startUninstallEverything`）、`:1970`（完成分支）、`ui_dialogs_windows.go:655`（`confirmUninstallEverything`）、`web_linux/index.html:735`（`#btnFullUninstall`）、`:1530`（`openUninstallEverythingConfirm`）、`webapi_linux.go:2125`（`handleUninstallAll` 支持 `loader:"all"`）、`:2222`（`finishUninstallAllLocked` 全卸载标题） |
@@ -404,7 +417,7 @@ Go + `github.com/lxn/walk` 原生 Windows GUI；核心逻辑（`appcore`）纯 G
 | 第 2 步「删除」启动器：弹是/否确认 → 真实删除硬盘上的启动器 | `main_windows.go:897`（`deleteLauncher`：确认框与删后刷新）→ `appcore/launcher_delete.go:31`（`PlanLauncherDelete` 生成删除计划/文件数）→ `appcore/launcher_delete.go:73`（`launcherDeleteRoot`：LARP 的 `bin` 布局删 `Larp` 根目录）→ `appcore/launcher_delete.go:125`（`ExecuteLauncherDelete`）→ `appcore/launcher_delete.go:146`（`unsafeLauncherDeleteReason` 拒绝删游戏目录/上级目录/用户目录/盘符根） |
 | 导入 MOD / 下一步提示 | `main_windows.go:976`（`importPaths`）、`main_windows.go:1249`（`updateActionState`）、`main_windows.go:1351`（`updateNextStep`） |
 | 系统现代文件夹选择框（任意磁盘可选） / 自动查找动态枚举全盘（C 盘也扫）并显示识别依据 | `folder_picker_windows.go:129`（`chooseFolderNative`，`IFileOpenDialog` + `FOS_PICKFOLDERS`）、`:111`（`setPickerInitialFolder` 只定位不锁根）、`main_windows.go:745`（`chooseGameDir` 选择游戏目录）、`main_windows.go:814`（`chooseManualModsDir` 手动指定 MOD 文件夹）、`appcore/drives_windows.go:12`（`listFixedDriveRoots` 动态枚举固定磁盘）、`main_windows.go:764`（`autoFindGameDir`）、`appcore/launcher.go:759`（`DiscoverGameDirs`） |
-| 图标 / 清单 / 版本信息 | `winres/icon.ico`、`winres/winres.json`（1.3.9.0；`CompanyName` = `GTA VI 查询站`）、`rsrc_windows_amd64.syso` |
+| 图标 / 清单 / 版本信息 | `winres/icon.png` / `winres/icon.ico`（GTA VI 官方 logo）、`winres/winres.json`（1.9.0.0；`CompanyName` = `GTA VI 查询站`）、`rsrc_windows_amd64.syso` |
 
 目录：
 
@@ -437,7 +450,7 @@ GTA6ModInstaller/
 │   ├── install.go        安装主流程
 │   ├── vicehook.go       官方前置解析 / 下载 / 校验
 │   └── *_test.go         单元测试（含 v1.3.1 新增 inventory_scan_test.go）
-├── winres/               winres.json（1.8.4.0）、icon
+├── winres/               winres.json（1.9.0.0）、icon（GTA VI 官方 logo）
 ├── rsrc_windows_amd64.syso  已嵌入图标、DPI 清单、版本信息（1.5.0，公司/版权均为 GTA VI 查询站）
 ├── dist/GTA6ModInstaller.exe
 ├── dist/使用说明.txt
