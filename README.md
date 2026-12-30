@@ -1,18 +1,21 @@
-# GTA6 模组安装助手 v1.8.2
+# GTA6 模组安装助手 v1.8.4
 
-> **Linux 版（v1.8.2-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面，功能与 Windows v1.8.2 对齐；详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
-
-## 下载（当前最新 v1.8.2）
-
-| 平台 | 文件 | 当前版本 | 大小 | SHA-256 |
-| --- | --- | --- | --- | --- |
-| Windows 10/11 64 位 | [GTA6ModInstaller.exe](https://github.com/rdrhbruihgr8iug4reyui/gta6-mod-installer/releases/latest/download/GTA6ModInstaller.exe) | **v1.8.2** | 26.9 MB（28,246,528 字节） | `1df4d6e21966283f4177d382e712e9e738e710ae8f951eddf9699c1821ee3676` |
-| Linux x86_64 | [GTA6ModInstaller-linux-amd64.tar.gz](https://github.com/rdrhbruihgr8iug4reyui/gta6-mod-installer/releases/latest/download/GTA6ModInstaller-linux-amd64.tar.gz) | **v1.8.2-Linux** | 20.8 MB（21,806,555 字节） | `960f0bd104e66a5e964f2ab7f23dbdd90bd777d2a6d4f8532e654b6f58603202` |
-
-- Windows 版和 Linux 版都在同一个 **v1.8.2** Release 中，当前仓库、VERSION、CHANGELOG 与 Release 均只指向 v1.8.2，不保留旧版 Release/tag，避免搜索引擎和第三方 AI 读到过期的平台版本。
-- Windows 版是原生桌面窗口；Linux 版是单文件程序 + 本机浏览器界面，功能与 Windows 版对齐，详细说明见 [`README-Linux.md`](README-Linux.md)。
+> **Linux 版（v1.8.4-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面，功能与 Windows v1.8.4 对齐；详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
 
 给玩家用的 **本地 Windows 桌面工具**（不是网页）。下载 `GTA6ModInstaller.exe` 双击打开，选择 GTA VI 游戏根目录，工具会自动识别启动器 / MOD 文件夹，帮缺 `mods` 的启动器创建目录；玩家导入或拖入自己的 MOD 压缩包并勾选后，点「一键安装」会从 ViceHook 官方源下载并校验前置插件，装到对应启动器，同时只安装玩家勾选的 MOD。没导入 / 没勾选的 MOD 不会自动下载。如果暂时没有要装的 MOD，也可以在第 4 步点「只装前置」，按所选启动器单独安装官方前置和加载器；以后导入并勾选 MOD，还能点「只装 MOD」，只写入 MOD，不重新下载前置。
+
+v1.8.4 更新（VISE / SH 隐藏 VH 组件区后加明确提示卡片）：
+
+1. **隐藏区改成一句人话提示**：选 VISE 或 SH 时，原来 VH 组件列表的位置不再留白，而是显示一张带边框的提示卡——标题「无需额外勾选：VISE 自带整套组件，点确定一键装全」（SH 对应「SH 自带整套运行库」），下面写明「下面没有复选框是正常的，不是用不了；VH 专属组件已隐藏避免冲突，点确定一键装全」，避免玩家误以为界面坏了或按钮用不了。
+2. 顶部说明同步改为「已选择 VISE：官方完整 Runner 包，自带核心和脚本支持」/「已选择 SH：内嵌 ScriptHook VI 0.8.1，自带运行库和 trainer」；切回 VH 时提示卡自动隐藏、完整组件列表恢复。弹窗高度按提示卡自动适配（VISE 约 404px、SH 约 438px），仍保持紧凑居中。
+3. 关键改动：`ui_dialogs_windows.go` `choosePrereqComponents` 新增 `wholeHint` 提示卡面板（`wholeHintTitle` / `wholeHintDesc`），`syncLoader` 切换时控制显隐与文案并把高度基数从 `270` 调为 `332`；Windows 实机验证 VISE / SH 两种提示完整显示、VH 布局保持不变，`go test ./...` 与双平台 `go vet` 通过。
+
+v1.8.3 更新（「只装前置」弹窗紧凑排版 + 长说明完整换行）：
+
+1. **只装前置弹窗改紧凑布局**：选 VISE / SH 时隐藏 VH 组件区后，窗口高度会按当前内容自动收缩并保持居中（VISE 约 342px、SH 约 376px，不再是固定 820px 留一大片空白）；切回 VH 自动恢复完整高度，宽度保持 700px 不变。
+2. **说明文本完整显示**：底部说明和 VH 选项说明改为按显示宽度自动折行并动态调整标签高度，VISE / SH 的超长说明以及 Kerosene、WorldSmith 两行过长的说明不再被右侧截断；窗口高度计算同步计入折行后的行数，按钮不会被挤出窗口。
+3. **弹窗标题更准确**：改为「选择要安装的加载器与前置组件」，VISE / SH 也能对得上。
+4. 关键改动：`ui_dialogs_windows.go` 新增 `dialogNoteUnits` / `wrapDialogNote` / `dialogNoteHeight` 手动折行与高度计算，`choosePrereqComponents` 的 `resizeLoaderDialog` / `syncLoader` 动态调整窗口尺寸，`addOption` 支持选项说明折行并累计 `vhExtraHeight`；Windows 实机验证 VISE / SH / VH 三种弹窗排版正常，`go test ./...` 与双平台 `go vet` 通过。
 
 v1.8.2 更新（「一键卸载前置+MOD」全部清掉 + 只装前置弹窗修复 + .cs / .luau 后缀规则）：
 
@@ -345,12 +348,14 @@ v1.3.6 起启动器只在用户选定的游戏目录里识别，不再自动扫�
 - 安装清单：`%LOCALAPPDATA%\GTA6ModInstaller\manifests\<sha256(modexed mods dir) 前 24 位 hex>.json`
 - 设置：`%LOCALAPPDATA%\GTA6ModInstaller\settings.json`
 
-## 源码结构与关键功能位置（v1.8.2）
+## 源码结构与关键功能位置（v1.8.4）
 
 Go + `github.com/lxn/walk` 原生 Windows GUI；核心逻辑（`appcore`）纯 Go，可在 Linux 跑单测，最终用 `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-H windowsgui -s -w"` 交叉编译，版本资源用 `go-winres make --in winres/winres.json --arch amd64 --out rsrc` 生成。
 
 | 关键功能 | 文件:行号 |
 |---|---|
+| **v1.8.4 VISE / SH 隐藏区提示卡片** | `ui_dialogs_windows.go`（`choosePrereqComponents` 中新增 `wholeHint` 面板与 `wholeHintTitle` / `wholeHintDesc` 文案，`syncLoader` 根据所选加载器显示提示卡或 VH 组件区，非 VH 高度公式改为 `332 + noteH`） |
+| **v1.8.3 只装前置弹窗紧凑排版与说明折行** | `ui_dialogs_windows.go`（`dialogNoteUnits` / `wrapDialogNote` / `dialogNoteHeight` 手动折行；`choosePrereqComponents` 中 `resizeLoaderDialog` 按内容动态调整高度并居中，`syncLoader` 切换 VISE / SH / VH 时更新说明与窗口高度；`addOption` 对选项说明折行并按行数累计 `vhExtraHeight`，标题改为「选择要安装的加载器与前置组件」） |
 | **v1.8.2 一键卸载前置+MOD** | `appcore/uninstall_all.go:14`（`UninstallEverything`：VISE 清单卸载并恢复备份 → SH 清单按哈希卸载 → 清空每个所选 mods 文件夹且保留存档）、`appcore/uninstall.go:44`（`UninstallLoaderAll`）、`:48`（`UninstallAll` 分发）、`appcore/uninstall_wipe.go:24`（`uninstallFromTargetWipeOpts` 跳过已恢复的 xinput）、`appcore/uninstall_all_test.go`、`main_windows.go:328`（新按钮）、`:1898`（`startUninstallEverything`）、`:1970`（完成分支）、`ui_dialogs_windows.go:655`（`confirmUninstallEverything`）、`web_linux/index.html:735`（`#btnFullUninstall`）、`:1530`（`openUninstallEverythingConfirm`）、`webapi_linux.go:2125`（`handleUninstallAll` 支持 `loader:"all"`）、`:2222`（`finishUninstallAllLocked` 全卸载标题） |
 | **v1.8.2 只装前置弹窗隐藏 VH 组件区** | `ui_dialogs_windows.go:18`（`choosePrereqComponents`：`vhBody` 面板装 VH 核心/可选组件，选 VISE/SH 时 `SetVisible(false)` 并切换说明；VH 下核心锁定、可选可勾）；Linux `web_linux/index.html` `openPrereqModal` 原有面板切换保持 |
 | **v1.8.2 .cs / .luau 后缀规则** | `appcore/autoloader.go`（`captureRawLoaderHints`：`.cs` 强判 SH，`.luau` 标记 `autoExcludeSH` 并拦截 SH 安装）、`appcore/mod.go`（`scriptExts` 加入 `.cs`、纯 `.cs` 包支持并按 SH 脚本显示）、`appcore/autoloader_test.go`（`TestSuffixRulesCSIsSHAndLuauExcludesSH`） |
@@ -432,7 +437,7 @@ GTA6ModInstaller/
 │   ├── install.go        安装主流程
 │   ├── vicehook.go       官方前置解析 / 下载 / 校验
 │   └── *_test.go         单元测试（含 v1.3.1 新增 inventory_scan_test.go）
-├── winres/               winres.json（1.8.2.0）、icon
+├── winres/               winres.json（1.8.4.0）、icon
 ├── rsrc_windows_amd64.syso  已嵌入图标、DPI 清单、版本信息（1.5.0，公司/版权均为 GTA VI 查询站）
 ├── dist/GTA6ModInstaller.exe
 ├── dist/使用说明.txt

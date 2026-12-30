@@ -1,5 +1,15 @@
 # 更新记录
 
+## v1.8.4（当前最新版）
+
+- **Windows 版：v1.8.4** — `GTA6ModInstaller.exe`，26.9 MB（28,253,184 字节），Windows 10/11 64 位。
+- **Linux 版：v1.8.4-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,806,606 字节），Linux x86_64。
+- 新增 VISE / SH 隐藏 VH 组件区后的明确提示卡片：VISE / SH 不再留白，提示「自带整套组件 / 运行库，点确定一键装全」，并说明没有复选框是正常的、VH 专属组件已隐藏避免冲突；切回 VH 自动恢复完整组件列表。
+- 顶部说明同步改为对应加载器的完整说明，弹窗高度按提示卡自动适配（VISE 约 404px、SH 约 438px）。
+- 包含 v1.8.3 的只装前置弹窗紧凑排版与说明折行：VISE / SH 时窗口自动收缩居中，长说明不再被右侧截断。
+- 保留 v1.8.2 / v1.8.1 / v1.8.0 能力：一键卸载前置+MOD、一键安装自动识别 VH / VISE / SH、ScriptHook VI 0.8.1 内嵌运行时、内置 vicerpf 0.17.1 支持 RPF 数据重建包。
+- 两个安装包均在同一个 v1.8.4 GitHub Release 中提供；旧版 Release 与 tag 已清理。
+
 ## v1.8.2（当前最新版）
 
 - **Windows 版：v1.8.2** — `GTA6ModInstaller.exe`，26.9 MB（28,246,528 字节），Windows 10/11 64 位。

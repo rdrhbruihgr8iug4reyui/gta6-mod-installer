@@ -1,16 +1,6 @@
-# GTA6 模组安装助手 v1.8.2-Linux
+# GTA6 模组安装助手 v1.8.4-Linux
 
-## 下载（当前最新 v1.8.2）
-
-| 平台 | 文件 | 当前版本 | 大小 | SHA-256 |
-| --- | --- | --- | --- | --- |
-| Windows 10/11 64 位 | [GTA6ModInstaller.exe](https://github.com/rdrhbruihgr8iug4reyui/gta6-mod-installer/releases/latest/download/GTA6ModInstaller.exe) | **v1.8.2** | 26.9 MB（28,246,528 字节） | `1df4d6e21966283f4177d382e712e9e738e710ae8f951eddf9699c1821ee3676` |
-| Linux x86_64 | [GTA6ModInstaller-linux-amd64.tar.gz](https://github.com/rdrhbruihgr8iug4reyui/gta6-mod-installer/releases/latest/download/GTA6ModInstaller-linux-amd64.tar.gz) | **v1.8.2-Linux** | 20.8 MB（21,806,555 字节） | `960f0bd104e66a5e964f2ab7f23dbdd90bd777d2a6d4f8532e654b6f58603202` |
-
-- Windows 版和 Linux 版都在同一个 **v1.8.2** Release 中，当前仓库、VERSION、CHANGELOG 与 Release 均只指向 v1.8.2，不保留旧版 Release/tag，避免搜索引擎和第三方 AI 读到过期的平台版本。
-- Windows 版是原生桌面窗口；Linux 版是单文件程序 + 本机浏览器界面，功能与 Windows 版对齐，详细说明见 [`README-Linux.md`](README-Linux.md)。
-
-给 Linux 玩家用的 **本地运行版 GTA6 模组安装助手**。功能与 Windows v1.8.2 对齐：选择 GTA VI 游戏根目录、识别游戏目录和 Wine / Proton 前缀里的启动器、导入并勾选自己的 MOD、点「一键安装 / 只装前置 / 只装 MOD」自动识别加载器并下载校验前置、一键卸载前置+MOD、一键卸载、卸载选中、删除启动器（先确认，且绝不删存档）。
+给 Linux 玩家用的 **本地运行版 GTA6 模组安装助手**。功能与 Windows v1.8.4 对齐：选择 GTA VI 游戏根目录、识别游戏目录和 Wine / Proton 前缀里的启动器、导入并勾选自己的 MOD、点「一键安装 / 只装前置 / 只装 MOD」自动识别加载器并下载校验前置、一键卸载前置+MOD、一键卸载、卸载选中、删除启动器（先确认，且绝不删存档）。
 
 > Linux 版运行形态：一个单文件可执行程序（静态链接，不需要安装运行库），启动后在本机 `127.0.0.1` 起一个只允许本机访问的临时网页服务，并自动用默认浏览器打开界面；不需要安装 GTK / WebKit，界面内嵌在程序里，不依赖外部网页资源。关掉终端或按 `Ctrl+C` 就会退出，浏览器里的页面随之失效。
 
@@ -33,6 +23,14 @@
    - `./GTA6ModInstaller -port 8088`：指定本地端口（默认自动挑空闲端口）。
 
 系统要求：Linux x86_64（amd64），一个可用的现代浏览器（Chrome / Chromium / Edge / Firefox 等）。
+
+## v1.8.4 更新
+
+- 同步 Windows 端 VISE / SH 隐藏区提示卡片（Windows 原生弹窗改动，Linux 浏览器界面保持原有自适应布局），版本与 Windows v1.8.4 对齐。
+
+## v1.8.3 更新
+
+- 版本与 Windows v1.8.3 对齐，包含 v1.8.2 的全部功能；本版布局修复集中在 Windows 原生弹窗，Linux 浏览器界面保持原有自适应布局。
 
 ## v1.8.2 更新
 
@@ -73,7 +71,7 @@
 - 本地网页服务只监听 `127.0.0.1` 的随机端口，所有 `/api/*` 请求都要带本次启动生成的随机 token；程序退出后端口和 token 失效。
 - 下载前置时仍走 ViceHook 官方版本信息 + 多源并发下载（官方镜像、GitHub 官方、公共 GitHub 加速），任一源先完成且整包 SHA-256 校验通过才采用；取消或失败会清理临时 `.part` 文件。
 - 不要在游戏或启动器运行时点安装；工具会通过 `/proc` 检测常见游戏 / 启动器进程并提示先退出。
-- 与 Windows 版的区别只有界面载体：Linux 版界面在默认浏览器里（本地 Web UI），不是原生 GTK 窗口；其余功能、前置校验、冲突预检、写入回滚、存档保护、删除确认与 Windows v1.8.2 一致。Linux 版不提供 Windows 的 `GTA6ModInstaller.exe`。
+- 与 Windows 版的区别只有界面载体：Linux 版界面在默认浏览器里（本地 Web UI），不是原生 GTK 窗口；其余功能、前置校验、冲突预检、写入回滚、存档保护、删除确认与 Windows v1.8.4 一致。Linux 版不提供 Windows 的 `GTA6ModInstaller.exe`。
 
 ## 关键代码位置（Linux 适配）
 
