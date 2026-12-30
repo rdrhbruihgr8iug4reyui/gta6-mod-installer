@@ -1,6 +1,16 @@
 # 更新记录
 
-## v1.9.0（当前最新版）
+## v1.9.1（当前最新版）
+
+- **Windows 版：v1.9.1** — `GTA6ModInstaller.exe`，26.9 MB（28,208,128 字节），Windows 10/11 64 位。
+- **Linux 版：v1.9.1-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,836,992 字节），Linux x86_64。
+- 「卸载选中」未勾选任何项目时不再静默无反应：点击后会明确弹窗提示「还没有勾选要卸载的项目」，并写明不会删除任何文件；确认后的删除仍只处理勾选项并移入回收站，前置、存档和游戏本体不动。Linux 版同步提示「请先在下方勾选要卸载的项目」。
+- 左侧步骤切换加入横向滑入动画（Windows + Linux），方向随上一步切换，232ms 左右缓出；快速连点会取消旧动画，异常或超时会自动解除冻结正常显示，不影响步骤操作。
+- 版本同步：Windows 程序、Linux 程序、侧栏版本号、Windows 版本资源、README / README-Linux / 使用说明全部更新到 v1.9.1，双平台二进制重新构建。
+- 保留 v1.9.0 全部能力：卸载选中真删、已有 MOD 自动登记与同名配置/日志归组、一键安装自动识别 VH / VISE / SH、ScriptHook VI 0.8.1 内嵌运行时、内置 vicerpf 0.17.1 支持 RPF 数据重建包。
+- 两个安装包均在同一个 v1.9.1 GitHub Release 中提供；旧版 Release 与 tag 已清理。
+
+## v1.9.0
 
 - **Windows 版：v1.9.0** — `GTA6ModInstaller.exe`，26.9 MB（28,199,936 字节），Windows 10/11 64 位。
 - **Linux 版：v1.9.0-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,835,853 字节），Linux x86_64。
