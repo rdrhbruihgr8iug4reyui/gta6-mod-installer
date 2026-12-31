@@ -1,6 +1,18 @@
 # 更新记录
 
-## v1.9.4（当前最新版）
+## v2.0.0（当前最新版）
+
+- **Windows 版：v2.0.0** — `GTA6ModInstaller.exe`，27.4 MB（28,762,112 字节），Windows 10/11 64 位。
+- **Linux 版：v2.0.0-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，21.0 MB（21,976,831 字节），Linux x86_64。
+- 新增「通用 exe / 安装器引导安装」：所有自带 `.exe / .msi`（以及普通方式装不了时的 `.bat / .cmd / .ps1` 安装脚本）的 MOD 都能走引导流程；支持直接导入单个 exe / msi；自动选择主安装器；安装前确认、解包到缓存、打开安装器、安装前后快照对比，检测到改动才登记到已安装内容。
+- 普通 MOD 流程不变：载荷目录里的 exe 继续安全拦截，普通 MOD 附带的 vcredist / dxsetup / dotnet / prereq / 卸载程序不会误入引导；含 vodka-coop.exe 的宿主包除精确白名单外仍不支持自动安装。
+- 原 5 个白名单包（Spotify Radio、Real Car Logos、UltraFix 2027 Fix、4PlayersCoop、GTA VI Rich Presence）继续按精确 SHA-256 走专属规则；同名改包按通用引导并提示「不是已认证原始发行包」。
+- 安装监控跳过存档、savegames、profiles、.sav/.save 和 game_scarlett_master.exe；安装器无改动或取消时不登记并回滚已检测改动；卸载可删除新增文件、空目录并还原备份，安装器写到注册表/服务/任务/系统目录/其它盘时无法自动清理并明确提示。
+- Linux v2.0.0-Linux 同步版本并重新构建：普通 MOD 安装、卸载、安全校验与 v1.9.9 一致；通用 exe / 官方安装器引导仅 Windows 支持，Linux / Proton 识别到会明确提示且不会运行 exe。
+- 验证：`go test ./... -count=1`、Windows/Linux 交叉 `go vet` 与构建通过；通用引导 19 个测试、原 5 个白名单真实包复核、2 个非白名单真实 exe 包识别/解包/模拟安装卸载测试通过；Windows 实机 GUI 点击、UAC 和 exe 真实安装仍需在 Windows 上确认。
+- 两个安装包均在同一个 v2.0.0 GitHub Release 中提供；旧版 Release 与 tag 已清理。
+
+## v1.9.4
 
 - **Windows 版：v1.9.4** — `GTA6ModInstaller.exe`，27.0 MB（28,273,152 字节），Windows 10/11 64 位。
 - **Linux 版：v1.9.4-Linux** — `GTA6ModInstaller-linux-amd64.tar.gz`，20.8 MB（21,859,302 字节），Linux x86_64。

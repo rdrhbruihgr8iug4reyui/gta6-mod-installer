@@ -1,8 +1,34 @@
-# GTA6 模组安装助手 v1.9.4-Linux
+# GTA6 模组安装助手 v2.0.0-Linux
 
-给 Linux 玩家用的 **本地运行版 GTA6 模组安装助手**。功能与 Windows v1.9.4 对齐：选择 GTA VI 游戏根目录、识别游戏目录和 Wine / Proton 前缀里的启动器、导入并勾选自己的 MOD、点「一键安装 / 只装前置 / 只装 MOD」自动识别加载器并下载校验前置、一键卸载前置+MOD、一键卸载、卸载选中、删除启动器（先确认，且绝不删存档）。
+给 Linux 玩家用的 **本地运行版 GTA6 模组安装助手**。同步升到 v2.0.0-Linux：选择 GTA VI 游戏根目录、识别游戏目录和 Wine / Proton 前缀里的启动器、导入并勾选自己的 MOD、点「一键安装 / 只装前置 / 只装 MOD」自动识别加载器并下载校验前置、一键卸载前置+MOD、一键卸载、卸载选中、删除启动器（先确认，且绝不删存档）。
+
+> Windows v2.0.0 的「通用 exe / 安装器引导安装」（任何自带 exe / msi / 安装脚本的 MOD，以及原 5 个白名单包）**仅 Windows 原生版支持**：Linux / Proton 版识别到这类包会明确提示仅 Windows 支持，不会按普通 MOD 强行安装，也不会运行 exe。普通 MOD（不含 exe / msi / 安装脚本）的导入、安装、冲突检查、卸载流程与 v1.9.9 完全一致。
+
 
 > Linux 版运行形态：一个单文件可执行程序（静态链接，不需要安装运行库），启动后在本机 `127.0.0.1` 起一个只允许本机访问的临时网页服务，并自动用默认浏览器打开界面；不需要安装 GTK / WebKit，界面内嵌在程序里，不依赖外部网页资源。关掉终端或按 `Ctrl+C` 就会退出，浏览器里的页面随之失效。
+
+## v2.0.0-Linux 更新
+
+- 版本号同步为 v2.0.0-Linux 并重新构建 Linux 二进制；普通 MOD 安装/卸载、安全校验与 v1.9.8 / v1.9.9 一致。
+- Windows v2.0.0 新增的「通用 exe / 安装器引导安装」（所有自带 exe / msi / 安装脚本的 MOD，包括单个 exe/msi 文件）仅 Windows 版提供；Linux 版识别到这类包会提示仅 Windows 支持，不会按普通 MOD 安装，也不会运行 exe。
+- 原 5 个白名单包在 Linux 版继续提示仅 Windows 支持。
+
+## v1.9.9 更新
+
+- 版本号同步为 v1.9.9-Linux 并重新构建 Linux 二进制；普通 MOD 安装/卸载、安全校验与 v1.9.8 一致。
+- 5 个官方安装器白名单包（Spotify Radio v2.0.1、Real Car Logos v2.3、UltraFix 2027 Fix、4PlayersCoop v2.2.0、GTA VI Rich Presence v2.0.3）在 Linux 版会按精确哈希识别并提示「仅 Windows 版支持引导安装」，不会被当成普通 MOD 强行解压安装，也不会运行 exe。
+- 官方安装器引导安装（确认弹窗、打开官方安装器、自动检测登记到「已安装内容」、一键卸载还原备份）只在 Windows 版提供；需要安装这 5 个 MOD 请在 Windows 上使用 Windows 版。
+
+## v1.9.8 更新
+
+- 与 Windows v1.9.8 对齐：单个 `.asi` / `.luau` 文件可直接导入安装（不再误当压缩包）；包内 `mods/` + `packages/` 或 `mods/` + `plugins/` + `scripts/` 的 VISE 运行目录按原始路径落盘（SuperGTA、ViceLiving）；`files/` 包装层自动剥离（DriveHUD）；单包文件数上限提升到 50000；替换 Vodka-Continued 启动器的合作宿主包会明确提示不支持自动安装。
+- 页面版本号更新为 v1.9.8-Linux 并重新构建 Linux 二进制。
+
+## v1.9.7 更新
+
+- 加密压缩包导入时自动弹出密码框，支持 ZIP（ZipCrypto 传统加密、WinZip AES 128/192/256）、7z（头加密和仅数据加密）、RAR（文件加密和头加密）；密码错误会提示重输（最多 5 次），取消即停止导入；密码只在本机内存中用于解压，不写入设置或日志。
+- 安全校验升级：拒绝路径穿越、绝对路径、盘符、NTFS 冒号流、控制字符、Windows 保留设备名、符号链接/硬链接、重复或大小写冲突路径；拦截 `.exe / .bat / .cmd / .ps1 / .vbs / .scr / .msi / .lnk / .url / .hta / .reg` 等可执行/快捷方式文件，不写入游戏目录；增加实际解压字节的 8 GB 上限，超限自动回滚。
+- 修复并同步 v1.9.7 页面版本号和英语翻译；已用真实加密 ZIP（ZipCrypto、AES）、7z、RAR 测试样本通过自动化测试与 Linux 本机接口端到端验证。
 
 ## 使用方法
 
@@ -23,6 +49,18 @@
    - `./GTA6ModInstaller -port 8088`：指定本地端口（默认自动挑空闲端口）。
 
 系统要求：Linux x86_64（amd64），一个可用的现代浏览器（Chrome / Chromium / Edge / Firefox 等）。
+
+## v1.9.6 更新
+
+- 与 Windows v1.9.6 对齐一键流程：支持 `.zip / .7z / .rar / .tar / .tar.gz / .tgz / .tar.bz2 / .tbz2 / .tar.xz / .txz / .gz / .bz2 / .xz` 自动识别并按包内结构拆到对应加载器落点，按文件头魔数识别改名压缩包；带密码压缩包仍提示先解压。
+- 已装加载器与本次 MOD 要求不一致时自动清理旧加载器与旧 MOD（保留存档）再安装；同一 MOD 新版自动覆盖并清理旧版残留文件（本地改过的文件保留并提示）。
+- 「一键卸载」自动识别已装加载器，不再手选 VH / VISE / SH；未检测到加载器时明确说明按 VH 模式清空所选 mods 文件夹。
+- 侧栏版本号同步为 `v1.9.6-Linux`，重新构建 Linux 二进制并内嵌最新页面；`go test ./...` 通过。
+
+## v1.9.5 更新
+
+- 与 Windows v1.9.5 对齐核心兼容修复：自动识别 VISE 插件（`.asi` 导入标记、`bin/plugins` + `bin/scripts` 布局），Companion Pets 这类纯 DLL MOD 在 VISE 模式下仍放 `mods/`；SpeedForce 的 `Skin/the_flash_rigged.glb` 等压缩包外层资源会保留到目标目录并提示；「已安装内容」和「卸载选中」支持 VISE 清单里的 MOD 与前置（只卸载勾选项，恢复 xinput 备份、保留存档）。
+- Linux 二进制内嵌最新页面并重新构建打包，版本号同步为 `v1.9.5-Linux`；`go test ./...` 通过。
 
 ## v1.9.4 更新
 

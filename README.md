@@ -1,8 +1,86 @@
-# GTA6 模组安装助手 v1.9.4
+# GTA6 模组安装助手 v2.0.0
 
-> **Linux 版（v1.9.4-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面，功能与 Windows v1.9.4 对齐；详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
+> **Linux 版（v2.0.0-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面；普通 MOD（不含 exe / msi / 安装脚本）的安装、卸载与 v1.9.9 保持一致。「官方安装器 / 通用 exe 引导安装」仅 Windows 原生版支持，Linux / Proton 遇到带 exe / msi / 安装脚本的包会明确提示仅 Windows 支持，不会当普通 MOD 强装，也不会运行 exe。详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
 
 给玩家用的 **本地 Windows 桌面工具**（不是网页）。下载 `GTA6ModInstaller.exe` 双击打开，选择 GTA VI 游戏根目录，工具会自动识别启动器 / MOD 文件夹，帮缺 `mods` 的启动器创建目录；玩家导入或拖入自己的 MOD 压缩包并勾选后，点「一键安装」会从 ViceHook 官方源下载并校验前置插件，装到对应启动器，同时只安装玩家勾选的 MOD。没导入 / 没勾选的 MOD 不会自动下载。如果暂时没有要装的 MOD，也可以在第 4 步点「只装前置」，按所选启动器单独安装官方前置和加载器；以后导入并勾选 MOD，还能点「只装 MOD」，只写入 MOD，不重新下载前置。
+
+
+## v2.0.0 更新（所有自带 exe / 安装器的 MOD 通用引导安装）
+
+1. **不再只支持 5 个白名单，所有自带安装程序的 MOD 都能走通用引导**：
+   - 任意 `.zip / .7z / .rar / 文件夹` 里只要带有真正的安装器（`.exe / .msi`，脚本安装包 `.bat / .cmd / .ps1` 仅在普通 MOD 分析装不了时兜底），就进入「通用 exe 引导」：先弹确认框 → 解包到工具缓存 → 打开安装器由你操作 → 安装前后快照对比 → 检测到本次改动才登记到「已安装内容」；之后可勾选「卸载选中」删除新增文件并还原安装前备份。
+   - 直接拖入/导入**单个 `.exe` 或 `.msi` 安装器文件**也支持（不用先打包成 zip）；导入对话框和拖放都接受。
+   - 原 5 个白名单包（Spotify Radio、Real Car Logos、UltraFix 2027 Fix、4PlayersCoop、GTA VI Rich Presence）仍按精确 SHA-256 优先走 v1.9.9 的专属规则；同名但哈希不对的新版/改包不再直接拒绝，而是按通用 exe 引导处理并提示「不是已认证原始发行包」。
+2. **不乱抢普通 MOD**：普通 MOD（不含安装器）保持原来的自动安装/自动卸载流程不变。以下情况仍按普通 MOD 处理，不会误入通用引导：
+   - 安装器候选在 `mods/`、`plugins/`、`scripts/`、`packages/`、`data/`、`stream/`、`link/`、`shvi/` 等 MOD 载荷目录里（例如 `mods/.../phone.exe`），仍由普通流程安全拦截 exe；
+   - 普通 MOD 顺带打包的 `vcredist`、`dxsetup`、`dotnet`、`prereq`、卸载程序等（候选评分过滤）；
+   - 4PlayersCoop 这类含 `vodka-coop.exe` 的启动器宿主包，除精确白名单 v2.2.0 外仍明确提示不支持自动安装；
+   - 普通 MOD 与引导 MOD 同时勾选时，沿用提示分开安装。
+3. **主安装器自动选择**：一个包里多个 exe/msi 时，优先浅层 `Setup.exe` / `Install.exe` / `Installer.exe` / `.msi`，跳过/降权卸载程序、运行库、更新器、示例工具和深层文档工具（`appcore/guided.go:250` `pickGuidedInstallerEntry`）；通用包动态 ID 为 `generic_<压缩包SHA-256前16位>`（文件夹按路径哈希），不再要求白名单哈希。
+4. **监控范围与校验（能检测到才算成功）**：
+   - 安装前递归快照游戏根目录、启动器目录、mods 目录（以及开始菜单启动项/程序项），跳过 `saves / savegames / profiles`、`.sav / .save` 和 `game_scarlett_master.exe`；小文件记录 SHA-256，覆盖同大小同时间戳也能识别（`appcore/guided_ops.go:805` `guidedGenericWatchSpecs`、`:786` `guidedGenericSkip`）。
+   - 备份按目录限额（游戏根目录 256MB、启动器/mods 各 512MB，单文件一般 64–128MB 上限），避免 MOD 文件夹很大时无限复制；超过上限的大文件会提示「未备份」，卸载时无法还原。
+   - 安装器关闭后必须检测到至少一个新增或覆盖的文件才登记（`appcore/guided_ops.go:961` `guidedVerifyInstalled`）；取消了安装、只装到未监控目录或没有任何改动都会报错、撤销已检测到的改动，不会假成功。
+   - 同一包（同哈希或同名称）已登记时禁止重复安装，需先在「已安装内容」卸载旧记录。
+5. **卸载与边界说明**：
+   - 「已安装内容」里显示为「名称（通用 exe 引导）」，卸载会删除本次记录的新增文件/新建空目录并还原被覆盖或删除的文件备份；存档、游戏本体和未记录文件不动（`appcore/guided_ops.go:1379` `UninstallGuidedOnTarget`，`appcore/selective.go:59` `ListInstalledTargets`）。
+   - 工具只能清理监控目录内的改动。安装器如果还写了注册表、系统服务、计划任务、系统目录或其它盘，**无法自动清理，做不到 100% 卸载干净**；确认弹窗和结果里都会明确提示。只在信任作者和下载来源时继续。
+6. **测试与实测范围**：
+   - `appcore/guided_test.go` 现有 19 个测试（新增通用识别/主安装器选择/MSI/文件夹/单 exe 安装器、快照登记与卸载还原、无改动不登记且提示监控范围外、安装器新建 mods 目录、存档与游戏本体跳过、普通 MOD 附带 vcredist 不误判等）；`go test ./... -count=1` 全过，Windows/Linux 交叉 `go vet` 与构建通过。
+   - 真实包复测：原 5 个白名单 zip 逐一确认仍走精确哈希专属适配器；另外用 2 个非白名单真实 exe 包（`GTA-VI-Controller-Icons-v0.8.11-Windows-x64.zip`、`GTA6-Kurdish-Setup.exe`）核对识别、自动选中安装器、解包到缓存并用测试用假运行器完成「安装→登记→卸载还原」；没有在 Linux 构建环境里真正点击 Windows GUI/UAC 或运行这两个 exe，Windows 实机交互仍需你在 Windows 上点一遍确认。
+   - 版本号同步为 `v2.0.0` / `v2.0.0-Linux` / `2.0.0.0`。
+
+## v1.9.9 更新（官方安装器 MOD 引导安装 + 一键卸载还原）
+
+1. **5 个带官方安装器 / 官方部署步骤的热门 MOD 现在能通过工具安装了**：
+
+   | MOD | 版本 | 官方方式 | 工具怎么处理 |
+   |---|---|---|---|
+   | Spotify Radio | v2.0.1 | `SpotifyRadioSetup.exe` | 备份 runner 目录 → 打开官方安装器 → 用户选 runner 安装 → 检测 `spotifyradio` 运行文件并登记；卸载时打开官方安装器点 Uninstall，再清理记录文件并还原备份 |
+   | Real Car Logos | v2.3 | `logos-installer.exe` 黑框 | 快照 `mods` 与旧 carswap 备份 → 打开官方黑框安装器 → 用户按提示输入游戏目录和 mods 目录 → 检测新生成/更新的 `carswap` 文件并登记；卸载时直接删除新增补丁并还原旧 carswap |
+   | GTA6-UltraFix | 2027 Fix | 把 `.dll` / `.exe` 复制到游戏根目录，再以管理员身份运行 `UltraFix.exe` | 备份同名文件并部署到游戏根目录（拒绝覆盖游戏本体）→ UAC 提权启动 `UltraFix.exe`（不阻塞等待退出）→ 登记文件；卸载时删除新增文件并还原备份 |
+   | 4PlayersCoop | v2.2.0 | 整包解压进 `Vodka-Continued` 1.1.3 目录 | 校验目录内 `vodka-continued.exe` → 整包部署到该目录（先备份同名文件，不动宿主 exe）→ 登记所有文件；提示用 `Play-Coop.cmd` 启动；卸载时完整删除部署文件并还原备份 |
+   | GTA VI Rich Presence | v2.0.3 | 运行官方 `install.cmd` 黑框 | 快照本地 AppData 的 `GTA6-Discord-RPC`、开始菜单启动项/快捷方式和 VISE scripts 目录 → 打开官方黑框安装脚本 → 检测桥接文件并登记；卸载时先隐藏执行 `--stop`，删除启动项、AppData 文件、VISE 脚本并还原备份 |
+
+2. **严格白名单，只有原始发行包才走引导**：按压缩包的精确 SHA-256 识别，5 个包的哈希内置在 `appcore/guided.go:54-172`；同名但哈希不对（改包、二次打包、解压后的文件夹）会被明确拒绝为「不是已认证原始发行包」，不会按普通 MOD 硬装，也不会运行里面的 exe。未知包/普通 MOD 的 exe 拦截规则不变；Linux 版识别到白名单包时提示仅 Windows 支持。
+3. **先确认再打开官方安装器，不静默运行**：Windows 第 3 步导入白名单包会自动勾选，第 4 步点「一键安装」先弹确认框（目标目录、官方步骤、风险提示），点「是」后才启动官方安装器；普通 MOD 与引导 MOD 同时勾选会提示分开安装。官方安装器通过 Windows `ShellExecuteExW` 打开，控制台安装器有可输入的黑框；UltraFix 的 UAC 提权不会卡住安装流程。
+4. **装完自动检测并登记到「已安装内容」**：安装前后对目标目录做快照对比（size / mtime / 可选 SHA-256），只有本次官方安装真正写入/更新了关键文件才认为成功（`appcore/guided_ops.go:837` `guidedVerifyInstalled`）；检测不到、用户取消安装或原本就是手动旧版不会假成功，并会自动撤销本次检测到的改动。登记的引导项会出现在「已安装内容」，Kind 为 `guided`，可勾选后点「卸载选中」。
+5. **一键卸载 / 卸载选中都支持清理与还原**：`appcore/guided_ops.go:1200` `UninstallGuidedOnTarget` 删除记录的新增文件、还原被覆盖/删除的原文件备份、清理本次创建的空目录；`guidedProtectedPath` / `guidedProtectedRel` 保护 `game_scarlett_master.exe`、`.sav` / `.save` 和 saves / savegames / profiles 目录；不碰存档、启动器本体和未记录文件。Spotify Radio 卸载会打开官方安装器请用户点 Uninstall；如果用户直接关掉窗口没有点 Uninstall，工具检测到主 `.asi` 仍在会中止清理并保留记录和备份，不会删掉官方恢复清单导致电台资源还原不了；确认官方卸载完成后再清理剩余记录文件。其余 4 个直接按记录清理/还原，不要求用户手动删文件。`appcore/selective.go:59` `ListInstalledTargets` 合并引导记录并从普通 mods 扫描中隐藏重复项；`appcore/uninstall_all.go` 在清空 mods 前先卸载所有引导记录。
+6. **自动识别 `vodka-continued.exe`**：第 2 步新增 Vodka-Continued 目标（`appcore/launcher.go:530/611`），供 4PlayersCoop 选择。
+7. **验证与版本同步**：`go test ./... -count=1` 全部通过（新增 `appcore/guided_test.go` 共 14 个引导流程/安全测试）；5 个真实发行包已逐一核对 SHA-256、解包并验证关键安装器文件；Linux 与 Windows 交叉编译、`go vet` 通过。官方 GUI 安装器点击/UAC/启动项等 Windows 实机交互仍需在 Windows 上实际走一遍确认（本构建环境为 Linux 云主机，未做实机点击）。版本号同步为 `v1.9.9` / `v1.9.9-Linux` / `1.9.9.0`。
+
+## v1.9.8 更新（热门 MOD 兼容性修复）
+
+1. **单文件 MOD 真正可安装**：直接导入单个 `.asi` / `.luau`（如 `show-me-the-logos.asi`、`nofilter.luau`）不再在安装时被当成压缩包打开报“不支持的压缩包格式”；单个 `.luau` 脚本按 VISE 规范落到 `scripts/<文件名>` 根目录。关键实现：`appcore/mod.go:43` `singleFile`、`:127` 单文件加载标记、`:1308` 单 `.luau` 落点；`appcore/mod.go:226` `openSourceEntry`；`appcore/install.go:1367/1437` 单文件写入与回滚分支；`appcore/conflicts.go:83` 单文件冲突指纹；`appcore/install.go:200` 单文件 SHA-256。
+2. **自动识别 VISE 运行目录布局**：包内直接带 `mods/` + `packages/`（如 SuperGTA）或 `mods/` + `plugins/` + `scripts/`（如 ViceLiving）时，按原路径原样写入，不再误改写成 `loose/...` 或 `plugins/packages/...`；包内 `setup/` 自带安装器、`link/` 示例片段和非运行文档自动跳过。关键实现：`appcore/mod.go:767` `hasViseRunnerLayout`、`:785` `analyzeViseRunnerPackage`、`:822` `viseLayoutMappings`；`appcore/vise.go:708` `ViseModMappings` 对 `vise_layout` 直接保留原映射。
+3. **剥掉 `files/` 包装层、放宽大包文件数**：包内多套一层 `files/`（如 `files/drivehud.dll`）会剥到 `drivehud.dll` 并装进 `mods/drivehud.dll`；单包文件数上限从 20000 提到 50000（ViceLiving 的 20015 个文件可正常导入安装）；根目录 `INSTALL.txt`、`SHA256SUMS`、`*.sha256` 等识别为说明/校验文件不写入。关键实现：`appcore/mod.go:28` `maxModFiles`、`:528` `files` 容器剥离、`:1112` `isRootDoc`。
+4. **冒充普通 MOD 的启动器宿主直接说清楚**：4PlayersCoop 这类整包替换 Vodka-Continued 启动器、需要运行 `vodka-coop.exe` 的包会明确提示不支持自动安装，不再误当 SH 包装进 `plugins/`；exe / bat / cmd / ps1 安全拦截保持不变。关键实现：`appcore/mod.go:568-576`。
+5. **验证与版本同步**：`go test ./... -count=1` 全通过，新增 `appcore/vise_compat_fix_test.go`；重新下载 20 个此前实测的真实热门包逐个核对，可全自动安装并卸载的从 9 个提升到 14 个（新增 DriveHUD、SuperGTA、ViceLiving、nofilter、show-me-the-logos 5 个；14 个均通过安装→核对落盘→卸载→确认无残留）。版本号同步为 `v1.9.8` / `v1.9.8-Linux` / `1.9.8.0`。
+
+## v1.9.7 更新（加密压缩包导入弹框输密码 / 安全校验再升级）
+
+1. **带密码压缩包直接弹框输入，自动解压继续导入**：不需要先手动解压。导入时一旦识别到加密，Windows 会弹出密码框（密码遮罩、错误可重输、最多 5 次、可取消），Linux 网页同样弹密码框并自动重试。支持 ZIP 的 ZipCrypto 传统加密和 WinZip AES（128/192/256）、7z 的头加密与仅数据加密、RAR 的文件加密与头加密。核心实现：`appcore/archive_password.go:25` `ArchivePasswordError`、`:96` `openEncryptedZipEntry`、`:127` `openZipAESEntry`、`:252` `newZipCryptoReader`；`appcore/archive.go:404` `openModArchive`、`:524` `verifyPassword`、`:696` `openRarEntry`；`appcore/mod.go:104` `LoadModPackageWithPassword`。Windows：`ui_dialogs_windows.go:802` `askArchivePassword`、`:895` `loadImportedPackage`、`main_windows.go:1149`；Linux：`webapi_linux.go:1322` `passwordRequired` 返回、`web_linux/index.html:1464` `promptArchivePassword`、`:1504` `uploadModFiles` 自动重试。密码只保留在当前内存中的 MOD 条目里用于解压，不写入设置、不写日志、不上传网络。
+2. **压缩包安全校验更严厉（直接拒绝，不再静默跳过）**：`appcore/mod.go:148` `archiveRawPathUnsafe` 拒绝路径穿越（`../`）、绝对路径、盘符路径、NTFS 冒号流、控制字符、Windows 末尾点/空格别名、CON/AUX/NUL/COM1 等保留设备名；ZIP / 7z / TAR 中的符号链接/硬链接、RAR 链接文件也直接拒绝；`appcore/mod.go:290` `loadModArchivePackage` 拒绝重复或仅大小写不同的文件名（防止大小写冲突覆盖）；`appcore/mod.go:991` `safeTargetRel` 同步收紧落点校验。
+3. **拦截 Windows 可执行/快捷方式文件**：`appcore/mod.go:194` `isBlockedInstallFile` 会拦截 `.exe / .bat / .cmd / .ps1 / .vbs / .scr / .msi / .lnk / .url / .hta / .reg / .pif / .com` 等类型，绝不写进游戏目录并在导入提示里列出；如果压缩包只有这类文件，整个包直接判定为不可安装。`.asi / .dll / .lua / .luau / .js / .cs / .rpf` 等真正 MOD 文件不受影响。目录导入也会拒绝包含符号链接的文件夹。
+4. **防解压炸弹**：`appcore/install.go:139` `modSizeLimitReader` 在真正解压写入时按实际字节数执行 8 GB 总上限（即使压缩包谎报元数据大小也会在超限时中止并回滚本次安装）。
+5. **验证与版本同步**：新增 `appcore/archive_password_test.go`，覆盖 ZipCrypto / AES ZIP / 7z 头加密 / 7z 数据加密 / RAR 加密的无密码提示、错密码重试、正确密码导入安装，以及路径穿越、绝对路径、符号链接、大小写冲突、保留设备名、`.exe` 拦截、体积上限测试；Linux 版已实际启动并端到端验证加密包接口的「无密码→错密码→正确密码成功导入」。版本号同步为 `v1.9.7` / `v1.9.7-Linux` / `1.9.7.0`。
+
+## v1.9.6 更新（省心一键流程：全格式压缩包自动拆包 / 自动切换加载器 / 同一 MOD 自动覆盖升级 / 一键卸载免手选）
+
+1. **压缩包自动识别并拆到正确位置**：`appcore/archive.go:161` `detectArchiveKind`、`:364` `openModArchive` 支持 `.zip / .7z / .rar / .tar / .tar.gz / .tgz / .tar.bz2 / .tbz2 / .tbz / .tar.xz / .txz / .gz / .bz2 / .xz`，优先按文件头魔数判断，再按后缀；`.bin` 这类改名或无后缀的 zip 也能识别。`appcore/mod.go:97` `LoadModPackage` 导入即解析包内结构并自动判定落点（VH `mods/`、VISE `plugins/ scripts/ mods/stream/`、SH `shvi/plugins/ shvi/scripts/`），玩家不用手动解压或整理目录。tar/单文件压缩包采用惰性解压（只扫元数据，首次安装时解到临时目录，结束自动清理），仍保留 8 GiB 解压上限和路径穿越拦截；带密码压缩包会明确提示先解压。
+2. **加载器冲突自动切换，不再让玩家先手卸**：`appcore/autoloader.go:237` `DetectInstallLoader` 返回 `AutoSwitchFrom`（`:16`）；`appcore/install.go:42` `AutoSwitchLoader`、`:604` 一键安装前若目标已装 SH / VISE / VH 与本次 MOD 要求不一致，先自动卸载旧加载器与旧 MOD（保留存档、游戏本体和启动器程序），再装新加载器和 MOD；Windows `main_windows.go:1643` `startInstallFlow` 会先弹「自动切换加载器」确认框说明将清理什么。
+3. **同一 MOD 新版本自动覆盖升级，并清理旧版本残留**：`appcore/install.go:1239` `installModMappingsToDir` 按清单中的 `ModName` + `SHA256` 判断同 MOD 新版本，新版文件自动覆盖；`:1189` `removeStaleOwnedFile` 在新版装完后自动删掉旧版多出来、新版已不包含的文件（本地改过的文件保留并提示）。`appcore/conflicts.go` 中同 MOD 更新改为轻微提醒「自动更新同一 MOD」，同版本但本地被改过则提示「保留本地文件不覆盖」，不同来源严重冲突仍拦截。
+4. **一键卸载自动识别加载器**：`appcore/autoloader.go:380` `AutoChooseUninstallLoader` 自动判断 VISE / SH / VH（混合或不确定时全清）；Windows `main_windows.go:2058` `startUninstall` + `:2076` `confirmAutoUninstall` 不再弹 VH/VISE/SH 三选一，只弹一次自动识别确认；未检测到加载器时会明确说明按 VH 模式清空所选 mods 文件夹。Linux `webapi_linux.go:2120` `handleUninstallAll` 支持 `loader=auto`，`web_linux/index.html:1710` `openUninstallAllConfirm` 同步改为自动确认。
+5. **导入与已安装提示同步**：Windows / Linux 导入选择框、拖放提示、步骤说明都列出新增压缩包后缀；列表里已有同 MOD 的提示改为「同版本跳过，新版自动覆盖」；中英文词典同步补充。
+6. **验证与版本同步**：新增 `appcore/automation_compat_test.go`（`TestLoadModPackageSupportsTarGzAndMisnamedZip`、`TestAutoUpdateSameModReplacesOldVersionFiles`（含旧版本残留自动清理断言）、`TestAutoSwitchLoaderCleansOldLoaderAndKeepsSaves`、`TestAutoChooseUninstallLoader`），`go test ./... -count=1` 全部通过；Windows / Linux 二进制重新构建。版本号同步：`main_windows.go:28`（`1.9.6`）、`webapi_linux.go:29`（`1.9.6-Linux`）、`web_linux/index.html:348`（`v1.9.6-Linux`）、`winres/winres.json`（`1.9.6.0`）。
+
+## v1.9.5 更新（热门 MOD 兼容性：自动识别 VISE / 保留皮肤资源 / VISE 勾选卸载）
+
+1. **VISE 插件不再漏判**：`appcore/autoloader.go:53` `captureRawLoaderHints` 新增 `bin/plugins` / `bin/scripts` 目录结构识别（`:27` `hasViseBinSubdir`、`:39` `stripOneHintTop`），并扫描 `.asi` 中的 `vise_core_*` / `vise_plugin_init` 导入标记（`appcore/mod.go:807` `packageEntryContains`）。Vice Wars（`TurfWar.asi`）和 Flying Cars（`bin/plugins` + `bin/scripts`）会自动判定为 VISE 并安装官方 VISE 与 `vise-luau`，不再误按 VH 写入导致不加载。
+2. **VISE 下的原生 DLL MOD 保留在 `mods/`**：`appcore/vise.go:685` `isViseNativeDLLPackage`、`:708` `ViseModMappings` 只把 `.asi` / 脚本送进 `plugins/`、`scripts/`；像 Companion Pets 这种纯 `.dll + .ini + 数据` 的 MOD 仍写入 `mods/`，由 ViceHook 兼容层加载，不会误塞进 `plugins/`。
+3. **保留 `mods/` 外的皮肤/模型资源**：`appcore/mod.go:289` `stripModsWrapper`、`:423` `analyzeModPackage` 不再把压缩包根目录外的 `.glb/.gltf/.fbx/.obj/.blend/.character` 当说明文件丢掉；SpeedForce 的 `Skin/the_flash_rigged.glb` 与 `Skin/README.md` 会保留到 `mods/speedforce-1_3/Skin/` 并在日志提示（本体的 `SpeedForce.asi/.ini/lang/sounds` 全部按 `mods/` 落点安装）。`.glb` 皮肤需按作者说明用 VicePeds Importer 转换后才会换角色，不转换不影响 MOD 主体运行。
+4. **VISE 安装也支持「已安装内容」列表和「卸载选中」**：`appcore/selective.go:53` `ListInstalledTargets` 读取 VISE 清单列出前置与各 MOD（不在 folders 扫描里重复），`:438` `uninstallSelectedFromTarget` 支持只卸载勾选的 VISE MOD、或只卸载 VISE 前置并恢复原来的 `xinput1_4.dll` 备份、保留存档和未勾选 MOD。
+5. **验证与版本同步**：新增 `appcore/popular_mod_compat_test.go`，覆盖 VISE 导入标记、`bin/` 布局、原生 DLL 保留在 `mods/`、SpeedForce 皮肤保留、VISE 勾选卸载与前置备份恢复；用 5 个实际压缩包（SpeedForce、Vice Wars、Companion Pets、IMZ Map Editor、Flying Cars）核对落点，`go test ./...` 通过。版本号同步：`main_windows.go:28`（`1.9.5`）、`webapi_linux.go:29`（`1.9.5-Linux`）、`web_linux/index.html:348`（`v1.9.5-Linux`）、`winres/winres.json`（`1.9.5.0`）。
 
 ## v1.9.4 更新（修复切页残影 / 边缘重叠）
 
@@ -286,6 +364,7 @@ v1.3.1 重点修复（v1.3.0 界面与「卸载选中」保留）：
    - 点「只装前置」先选 VH / VISE / SH：选 VISE 或 SH 时只显示该加载器自己的说明（不再显示灰掉勾不动的 VH 组件区）；选 VH 再弹出前置组件框，3 个必装核心锁定勾选，ViceJS / ViceModSdk / vicerpf 可选，ViceMenu 与 Kerosene / WorldSmith 等额外插件按需勾选。
    - 想全部清掉：点「一键卸载前置+MOD」（见下方卸载说明）。
    - 安装中显示 8px 细圆角进度条、百分比和当前阶段；完成后弹结果汇总，下方「已安装内容」同步刷新。
+   - **官方安装器 MOD（v1.9.9）**：Spotify Radio、Real Car Logos、UltraFix 2027 Fix、4PlayersCoop、GTA VI Rich Presence 这 5 个包点「一键安装」不会自动复制文件，而是先弹确认，再打开作者的官方安装器 / 按官方部署步骤处理；按弹窗说明在官方窗口里操作并关闭窗口后，工具自动检测并登记到「已安装内容」，之后可勾选点「卸载选中」一键卸载并还原备份。4PlayersCoop 需要第 2 步勾选 Vodka-Continued。
 6. 安装完成后按提示启动游戏 / 启动器即可。
 
 安装和卸载前请关闭游戏和启动器（工具会检查常见进程名并阻止操作）。
@@ -299,6 +378,14 @@ v1.3.1 重点修复（v1.3.0 界面与「卸载选中」保留）：
 1. 点「一键安装」后面的第二个红色按钮「一键卸载前置+MOD」，先弹确认框，列出本次勾选的启动器、`mods` 文件夹和将清理的 VISE 程序目录；点「是」才执行。不用再选 VH / VISE / SH。
 2. 工具按顺序：先用安装记录清理 VISE 文件并恢复安装前的 `xinput1_4.dll` 备份，再按安装记录清理 SH 运行库和 SH 模式 MOD 文件，最后把每个所选启动器的整个 `mods` 文件夹清空（VH / VISE / SH 前置、全部 MOD、配置、日志、旧版残留一起清），并删除安装清单。
 3. 存档类文件/文件夹、游戏本体、启动器主程序和 `mods` 上级目录全部保留，和普通「一键卸载」的存档保护规则一致；如果 VISE 恢复出了原来的 `xinput1_4.dll`，清理 mods 时不会再误删它。完成后同样会复查残留。
+
+### 引导安装的官方安装器 MOD 怎么卸载
+
+在「已安装内容」里勾选带「引导安装 ·」标记的项，点「卸载选中」（或直接「一键卸载前置+MOD」也会先清理全部引导记录）：
+
+- 工具按 `%LOCALAPPDATA%\GTA6ModInstaller\guided\records\<adapter>-<hash>.json` 记录删除新增文件、还原被覆盖/被删除的原文件备份，并清理本次创建的空目录。
+- Spotify Radio 会先打开官方安装器，请选同一个 runner 文件夹点 Uninstall，再关闭窗口；之后工具清理剩余记录文件并还原备份。
+- 不会删除 `game_scarlett_master.exe`、存档（`.sav` / `.save` / saves / savegames / profiles）和启动器本体；未由本工具记录的手动安装文件也不会被接管或删除。
 
 ### 一键卸载（按所选加载器清理，保留原功能）
 
@@ -383,12 +470,15 @@ v1.3.6 起启动器只在用户选定的游戏目录里识别，不再自动扫�
 - 安装清单：`%LOCALAPPDATA%\GTA6ModInstaller\manifests\<sha256(modexed mods dir) 前 24 位 hex>.json`
 - 设置：`%LOCALAPPDATA%\GTA6ModInstaller\settings.json`
 
-## 源码结构与关键功能位置（v1.9.4）
+## 源码结构与关键功能位置（v1.9.9）
 
 Go + `github.com/lxn/walk` 原生 Windows GUI；核心逻辑（`appcore`）纯 Go，可在 Linux 跑单测，最终用 `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-H windowsgui -s -w"` 交叉编译，版本资源用 `go-winres make --in winres/winres.json --arch amd64 --out rsrc` 生成。
 
 | 关键功能 | 文件:行号 |
 |---|---|
+| **v2.0.0 通用 exe / 安装器引导安装** | `appcore/guided.go:209`（`genericGuidedID`）、`:250`（`pickGuidedInstallerEntry` 主安装器评分）、`:345`（通用说明/警告）、`:375`（`applyGenericGuidedMatch`）、`:405`（`recognizeGuidedScriptInstaller` 脚本兜底）、`:507`（`recognizeGuidedPackage` 精确白名单优先 + 通用 exe/msi 识别）、`:713`（`GuidedRecordForPackage` 同包/同名查重）、`appcore/mod.go:110/128/1208`（单个 exe/msi 直接导入 + 脚本兜底恢复条目）、`appcore/guided_ops.go:786`（`guidedGenericSkip` 跳过存档/本体）、`:805`（`guidedGenericWatchSpecs` 递归快照与备份上限）、`:961`（`guidedVerifyInstalled` 通用校验）、`:1173`（`InstallGuided` 通用流程/回滚）、`:1379`（`UninstallGuidedOnTarget`）、`appcore/selective.go:59`（已安装列表通用名称/提示）、`guided_windows.go:59`（确认/流程）、`main_windows.go:1114`（导入过滤器含 exe/msi）、`appcore/guided_test.go`（19 个测试） |
+| **v1.9.9 官方安装器引导安装（历史，白名单专属规则保留）** | `appcore/guided.go`（5 个白名单 SHA-256 / 适配器）、`appcore/guided_ops.go`（前置检查、快照、差异、还原、整包部署与回滚）、`appcore/guided_run_windows.go`（ShellExecuteEx 可见/提权启动）、`guided_windows.go`（Windows 确认/结果流程）、`installed_windows.go`（卸载选中接入）、`appcore/selective.go`（已安装列表合并）、`appcore/uninstall_all.go`（一键卸载先清理引导记录）、`appcore/launcher.go:530/611`（Vodka-Continued 目标） |
+| **v1.9.5 热门 MOD 兼容性** | `appcore/autoloader.go:27/39/53/151`（VISE 目录/二进制标记识别、`loaderRequirement`）、`appcore/mod.go:284/289/423/807/931`（皮肤等外部资源保留与映射）、`appcore/vise.go:685/708/747`（原生 DLL 保留在 `mods/` 的 VISE 映射）、`appcore/selective.go:53/381/438`（VISE 已安装列表与勾选卸载）、`appcore/popular_mod_compat_test.go`（回归测试） |
 | **v1.9.4 中英文切换** | Windows：`i18n_windows.go:28/59/106/117/155`（`tr` / `trLines` / `msgBox` / `appBrandTitleT` / `toggleLanguage`）、`appcore/settings.go`（`Lang`）、`ui_layout_windows.go:87`（`newTitleBlock` 右上角 `EN/中文` 按钮）、`main_windows.go:1581`（`appendLogLine`）、`ui_sidebar_windows.go`（`appBrandTitleT`）；Linux：`web_linux/index.html:373/394/411/491/497/502`（按钮、词典、翻译引擎、切换、MutationObserver）；版本：`main_windows.go:28`（`1.9.4`）、`webapi_linux.go:29`（`1.9.4-Linux`）、`web_linux/index.html:348`（`v1.9.4-Linux`）、`winres/winres.json`（`1.9.4.0`） |
 | **v1.9.1 未勾选提示 + 页面滑入动画** | Windows：`main_windows.go:500`（`slideInPage` 轮询布局 + 230ms ease-out 滑入 + 结束 `RedrawWindow` 整页重绘）、`:586`（`showPage` 先可见性后冻结重绘 + `pageAnimSeq`）、`:1472`（`selectiveBtn.SetEnabled(!busy && hasTargets)`）、`installed_windows.go:887/893/899`（`startSelectiveUninstall` 无启动器 / 无勾选项弹窗提示，不删文件）；Linux：`web_linux/index.html:63/65`（`pageSlideFromRight/Left`、`.anim-right/left`）、`:569`（`setPage` 方向动画）、`:893`（`btnSelective` 启用条件）、`:1610`（`openSelectiveConfirm` 未勾选 toast）；版本：`main_windows.go:28`（`1.9.1`）、`webapi_linux.go:29`（`1.9.1-Linux`）、`web_linux/index.html:341`（侧栏版本号）、`winres/winres.json`（`1.9.1.0`） |
 | **v1.9.0 卸载真删 + 已有 MOD 登记 + 同名文件归组** | `appcore/install.go:49/1153/1204`（AdoptedFiles / 逐文件哈希比对 / 登记）、`appcore/install_rpf.go`、`appcore/scripthook.go:549`、`appcore/vise.go:732`、`appcore/manifest.go:101`（hasPath）、`appcore/inventory_scan.go:82/117`（同名配置日志归组）、`main_windows.go:27`（`1.9.0`）、`webapi_linux.go:29`（`1.9.0-Linux`） |
