@@ -1,9 +1,33 @@
-# GTA6 模组安装助手 v2.0.0
+# GTA6 模组安装助手 v2.2.0
 
-> **Linux 版（v2.0.0-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面；普通 MOD（不含 exe / msi / 安装脚本）的安装、卸载与 v1.9.9 保持一致。「官方安装器 / 通用 exe 引导安装」仅 Windows 原生版支持，Linux / Proton 遇到带 exe / msi / 安装脚本的包会明确提示仅 Windows 支持，不会当普通 MOD 强装，也不会运行 exe。详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
+> **Linux 版（v2.2.0-Linux）**：已适配为 x86_64 单文件可执行程序 + 本机浏览器界面；普通 MOD（不含 exe / msi / 安装脚本）的安装、卸载与 v1.9.9 保持一致。「官方安装器 / 通用 exe / 安装脚本引导安装」仅 Windows 原生版支持，Linux / Proton 遇到带 exe / msi / 安装脚本的包会明确提示仅 Windows 支持，不会当普通 MOD 强装，也不会运行 exe。详细用法和代码位置见 [`README-Linux.md`](README-Linux.md)，发行包为 `dist/GTA6ModInstaller-linux-amd64.tar.gz`。下文为 Windows 桌面版说明。
 
 给玩家用的 **本地 Windows 桌面工具**（不是网页）。下载 `GTA6ModInstaller.exe` 双击打开，选择 GTA VI 游戏根目录，工具会自动识别启动器 / MOD 文件夹，帮缺 `mods` 的启动器创建目录；玩家导入或拖入自己的 MOD 压缩包并勾选后，点「一键安装」会从 ViceHook 官方源下载并校验前置插件，装到对应启动器，同时只安装玩家勾选的 MOD。没导入 / 没勾选的 MOD 不会自动下载。如果暂时没有要装的 MOD，也可以在第 4 步点「只装前置」，按所选启动器单独安装官方前置和加载器；以后导入并勾选 MOD，还能点「只装 MOD」，只写入 MOD，不重新下载前置。
 
+
+## v2.2.0 更新（100 个新热门 MOD 实测后的兼容性修复）
+
+1. **压缩包目录项与 `mods/` 包装修复**：跳过 zip/7z/rar 里以 `/` 或 `\` 结尾的目录项（修复 Vice64、enrage-vi 报 not a directory）；`mods/` 外层包装优先取最外层，不再因为作者写了嵌套 `mods/.../mods/...` 或旁边带 `bin/` 加载器、`licenses/`、`docs/` 就整包拒绝；中文包装目录（如 `放入VODKA根目录/...`）可正确展开，同时保留作者自己的子目录（修复 LeonidaFPV、LarpFPV、BluntMenu、Riptide、PoliceEcologyOptimize、ReCast 等）。
+2. **引导安装入口更准**：重写 exe/脚本入口打分，跳过位于 mods/plugins/scripts/packages/data/stream/link/shvi 里的载荷 exe，优先作者同名安装器、根目录/顶层脚本和官方安装脚本。FishBasket、GTA6-Custom-Radio、GTA6-Director、Leonida-Exchange、Robot-VI、ViceBox、ViceNET、WebShooters、VIPT、Vehicle Workshop、MTVI、ViceWave、Florinida、Outfit-Bag、Vausito 系列等 30 多个包现在都选到作者自己的安装程序/脚本；TwinPort、tadikwa 不再被误判为 4PlayersCoop 宿主包拒绝，而是走 `TwinPort.exe` 引导。
+3. **VISE 插件/脚本布局识别补全**：顶层 `plugins/` 下出现 `.asi/.dll` 即按 VISE 插件包安装；同时收紧判断，像 FishBasket 这种根目录还有主脚本（`.luau`）而 `plugins/` 只是附带插件的包，不会再被误当成 VISE runner 整包而丢掉主脚本。Vausito 系列、ReCast、PoliceEcologyOptimize、RealDeath、ViceEditor、ViceGarage、Leonida-Map-Tracker 等 VISE 包路径正确；源码头文件不会再让脚本包误判成 SH。
+4. **混合/特殊包不再装错路径**：
+   - Feng-hua-A `GTA6-Mods-ZH-CN-AllInOne` 汉化合集按 README 的目标路径落位：HelpMe/NoHonor/LeonidaFilms/ViceLiving → `scripts/`，ModMee → `plugins/`，VISE 中文菜单 → `plugins/locales/zh-CN.json`，车行展台配置 → `mods/`；两个需要原版二进制才能运行的原地汉化脚本（Motels/ViceDealerships）仍按安全规则拦截并提示。
+   - AntiDajjal M0 Mod Menu 手动包按官方 VODKA「共存模式」映射为 `mods/M0ModMenu.dll` + `mods/M0ModMenu/trainer/{rvas,names}.json`，不再把 `dxgi.dll` 误装进 mods 覆盖启动器代理。
+   - 嵌套压缩包（FightClub-VI 外层 zip 套 LARP/VODKA 两个内层 zip）、需要放启动器根目录的代理 DLL（ViceWide 的 dxgi.dll）、第三方联机启动器补丁包（larp-coop-mod-pack）、便携整合包（Friendzone 自带 vodka.exe）、混合手动复制+exe 补丁包（Noclip-FPV 需先合并 larp 目录再跑 patcher）这 5 类包明确判为不支持自动安装并给出对应手动处理说明，不再硬装到错误目录。
+5. **回归测试**：新增 `appcore/round100_fix_test.go` 覆盖 FishBasket 官方脚本引导、M0 共存映射、汉化合集路径、5 类特殊/不支持包；`go test ./... -count=1` 全过。版本号同步为 `v2.2.0` / `v2.2.0-Linux` / `2.2.0.0`。
+
+## v2.1.0 更新（60 个热门 MOD 实测后的兼容性修复）
+
+1. **纯 VISE Luau 脚本包不再误装到 ViceHook**：扫描 `.luau` 里的 `vise.*` 接口调用和根级 `vmod.json` 作为 VISE 信号；VISE 脚本包按 `scripts/原文件名` / `scripts/伴随目录/...` 写入 VISE runner 的 scripts 根目录。修复 HUD Manager、Hitman Contracts、HoloNav、Glasses Mode Switch、Traffic Plow、vente_armes、sorryofficer.luau 等 7 个脚本包。
+2. **自带安装脚本的 MOD 正确走脚本引导安装**：除 exe/msi 外，新增结构判定识别必须运行作者安装脚本的包，支持中文「一键安装.cmd」、带空格 `Install Two-Car Garages.bat`，并在有运行时 exe 时优先选择顶层 `Install.bat` 而不是 `bin/hl2-bridge.exe`；Windows 上 `.ps1` 安装脚本改由 PowerShell 真正执行。修复 VHB、Two-Car Garages、GTA6-HL2-Mashup、NetEase Phone。
+3. **目录结构自动修正**：
+   - `mods/` 包装外的 `docs/`、`licenses/`、`sdk/` 和根目录说明/许可文件不再阻止剥离，同时保留包装内的作者子目录（修复 Daypack、VCPDFR；Luz 不再被压平）；
+   - 同一包带 VISE / ViceHook 变体目录时只保留当前加载器匹配的版本，并跳过可选 ReShade 目录（修复 Simple Camera）；
+   - 带 `1 - VISE (skip...)` + `2 - MOD 主体` 编号目录时自动跳过作者附带的旧版加载器并展开主体（修复 The Contractor）；
+   - 自带 `shvi_core.dll` + `shvi-game-dir.txt` 的双根目录包，按 MODS 根目录 + 游戏目录 `shvi/natives/...` 安装，按所选游戏目录生成 `shvi-game-dir.txt`，卸载时一并清理（修复 zVipeer's Emergency Menu）。
+4. **识别修正**：PengVIn 格式（`mod.toml` + `.so`）不再误判成 forge9 RPF 数据包，改为明确提示暂不支持 PengVIn。
+5. **安全边界不变**：MOD 载荷里的 `.exe` 继续安全拦截（JaviMap 必需的 `javimap-raw-reader.exe` 这类辅助 exe 暂不自动放行）；依赖 LuzHook 的 Luz 包仍需先安装 LuzHook；这两类不会按普通 MOD 硬装。
+6. **测试与版本**：新增 11 个回归测试（`appcore/new_fixes_test.go`），`go test ./... -count=1` 全过；版本号同步为 `v2.1.0` / `v2.1.0-Linux` / `2.1.0.0`。
 
 ## v2.0.0 更新（所有自带 exe / 安装器的 MOD 通用引导安装）
 
